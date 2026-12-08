@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { looksLikeRawData } from "@/lib/sap-json-salvage";
 import { ArrowDown, ArrowUp, GitBranch, Loader2, Plus, RefreshCw, Save, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,7 +97,8 @@ export function ApprovalChainTab() {
       void resolveEmails(list.flatMap((chain) => chain.levels.map((level) => level.userId)));
       if (!list.length) {
         const record = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
-        setNotice(String(record?.["message"] ?? record?.["MESSAGE"] ?? "No approval chains returned by SAP."));
+        const message = String(record?.["message"] ?? record?.["MESSAGE"] ?? "");
+        setNotice(message && !looksLikeRawData(message) ? message : "No approval chains returned by SAP.");
       }
     } catch (requestError) {
       setChains([]);

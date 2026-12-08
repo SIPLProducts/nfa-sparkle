@@ -155,11 +155,14 @@ export const listManagedUsers = createServerFn({ method: "GET" })
     const db = await admin();
     const { data: list, error } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
     if (error) throw error;
-    const ids: string[] = list.users.map((u: any) => u.id);
-    const [{ data: profiles }, { data: custom }] = await Promise.all([
-      db.from("profiles").select("id, full_name, first_name, last_name, email, is_active, username, employee_id, company_code, company_series, department, designation, contact, status").in("id", ids),
-      db.from("user_role_assignment").select("user_id, role_key").in("user_id", ids),
+    // Read whole tables (matched in memory below): listing every user ID in the
+    // request URL exceeds gateway URL limits once there are many users.
+    const [{ data: profiles, error: profileError }, { data: custom, error: roleError }] = await Promise.all([
+      db.from("profiles").select("id, full_name, first_name, last_name, email, is_active, username, employee_id, company_code, company_series, department, designation, contact, status").limit(10000),
+      db.from("user_role_assignment").select("user_id, role_key").limit(50000),
     ]);
+    if (profileError) throw new Error(`Could not load user profiles: ${profileError.message}`);
+    if (roleError) throw new Error(`Could not load user roles: ${roleError.message}`);
     const pmap = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     const rmap = new Map<string, RoleKey[]>();
     const push = (uid: string, role: string) => {

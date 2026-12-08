@@ -27,4 +27,14 @@ describe("parseProxyResponse", () => {
     );
     expect(result).toMatchObject({ ok: false, status: 401, body: "SAP Basic authentication failed", error: null });
   });
+
+  it("sends large replies as compact JSON instead of cutting them off mid-record", () => {
+    const rows = Array.from({ length: 50 }, (_, i) => ({ PSPNR: String(9000 + i), FUNCT: "FINANCE ITEMS" }));
+    const compact = JSON.stringify(rows);
+    const result = parseProxyResponse(
+      { ok: true, status: 200, latencyMs: 5, body: JSON.stringify({ ok: true, status: 200, body: rows }), error: null },
+      compact.length + 10,
+    );
+    expect(JSON.parse(result.body)).toEqual(rows);
+  });
 });

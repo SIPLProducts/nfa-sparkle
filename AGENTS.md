@@ -33,3 +33,6 @@
 - Workflow email recipients are resolved server-side after SAP accepts an action: the initiator and chain come from SAP's record Select (tried as portal users, since SAP answers only for the initiator) and approval flow, with the screen's values as fallback; every attempt is written to the locked email_log table with its level and data source.
 - SMTP sending (middleware relay and portal direct send) pre-resolves the mail host with OS, public-DNS and last-good fallbacks plus one retry, because the mail library's own DNS query fails outright on transient timeouts.
 - Company Series ranges live in the company_series table and are managed under User Management > Companies > Range; Create/Edit User expose one Company Series field whose value fills both COMPANY_CODE and SERIES, so payload shape and range-based Create NFA filtering stay unchanged.
+- User Management lists profiles and role assignments by reading whole tables and matching in memory, because filtering by every user ID in the request URL exceeds gateway URL limits in Production.
+- Create User password is optional (a random one is set when blank) because users choose their own through the welcome email; an entered password is still validated.
+- SAP replies are parsed leniently (control characters, truncated arrays) via `src/lib/sap-json-salvage.ts`, and raw data dumps are never shown as notices.

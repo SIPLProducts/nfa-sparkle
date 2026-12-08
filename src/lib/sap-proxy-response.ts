@@ -32,10 +32,16 @@ export function parseProxyResponse(response: ProxyTransportResult, maxBodyBytes:
           ? ""
           : typeof parsed.body === "string"
             ? parsed.body.slice(0, maxBodyBytes)
-            : JSON.stringify(parsed.body, null, 2).slice(0, maxBodyBytes),
+            : stringifyWithinLimit(parsed.body, maxBodyBytes),
       error: middlewareRejectedSecret ? PROXY_SECRET_ERROR : parsed.error ?? null,
     };
   } catch {
     return response;
   }
+}
+/** Pretty JSON when it fits; compact JSON otherwise so large replies are not cut mid-record. */
+function stringifyWithinLimit(body: unknown, maxBodyBytes: number): string {
+  const pretty = JSON.stringify(body, null, 2);
+  if (pretty.length <= maxBodyBytes) return pretty;
+  return JSON.stringify(body).slice(0, maxBodyBytes);
 }

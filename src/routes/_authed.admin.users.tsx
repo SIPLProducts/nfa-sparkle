@@ -903,7 +903,7 @@ function CreateUserDialog({
               <RolePicker value={role} onChange={setRole} />
             </div>
             <div className="space-y-1.5">
-              <Label>Password {req}</Label>
+              <Label>Password</Label>
               <div className="relative">
                 <Input
                   type={showPassword ? "text" : "password"}
@@ -922,7 +922,7 @@ function CreateUserDialog({
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>Confirm password {req}</Label>
+              <Label>Confirm password</Label>
               <div className="relative">
                 <Input
                   type={showConfirmPassword ? "text" : "password"}

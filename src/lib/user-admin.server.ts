@@ -95,16 +95,19 @@ export function parseRoleKeys(raw: string | undefined | null): string[] {
     .filter(Boolean);
 }
 
-function validateCreateManagedUserInput(raw: CreateManagedUserInput): CreateManagedUserInput {
+export function validateCreateManagedUserInput(raw: CreateManagedUserInput): CreateManagedUserInput {
   const data = { ...raw };
   if (!data.EMAIL?.trim()) throw new Error("Email is required");
   data.USER_ID = normalizeUsername(data.USER_ID);
   data.CONTACT = normalizeContact(data.CONTACT);
   data.STATUS = normalizeStatus(data.STATUS);
-  if (!data.PASSWORD || data.PASSWORD.length < 8 || data.PASSWORD.length > 10) {
-    throw new Error("Password must be 8-10 characters");
+  // Password is optional: the user sets their own through the welcome email.
+  if (data.PASSWORD || data.CONFPWRD) {
+    if (!data.PASSWORD || data.PASSWORD.length < 8 || data.PASSWORD.length > 10) {
+      throw new Error("Password must be 8-10 characters");
+    }
+    if (data.PASSWORD !== data.CONFPWRD) throw new Error("Passwords do not match");
   }
-  if (data.PASSWORD !== data.CONFPWRD) throw new Error("Passwords do not match");
   if (!data.FIRST_NAME?.trim()) throw new Error("First name is required");
   if (!data.LAST_NAME?.trim()) throw new Error("Last name is required");
   if (!parseRoleKeys(data.ROLE).length) throw new Error("Select at least one role");
@@ -122,7 +125,7 @@ export async function createManagedUserForAdmin(ctx: AdminContext, raw: CreateMa
   const email = data.EMAIL.trim().toLowerCase();
   const { data: created, error } = await db.auth.admin.createUser({
     email,
-    password: data.PASSWORD,
+    password: data.PASSWORD || `${crypto.randomUUID()}Aa1!`,
     email_confirm: true,
     user_metadata: { full_name: fullName },
   });

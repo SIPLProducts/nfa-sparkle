@@ -122,7 +122,16 @@ export const Route = createFileRoute("/api/public/sap-approval-chain")({
         try {
           JSON.parse(out);
         } catch {
-          out = JSON.stringify({ message: out.trim() });
+          const { parseSapJsonLenient, looksLikeRawData } = await import("@/lib/sap-json-salvage");
+          const recovered = parseSapJsonLenient(out);
+          if (recovered !== undefined) {
+            out = JSON.stringify(recovered);
+          } else {
+            const text = out.trim();
+            out = JSON.stringify({
+              message: looksLikeRawData(text) ? "Could not read the approval chains returned by SAP. Please retry." : text,
+            });
+          }
         }
 
         return new Response(out, { status: 200, headers });

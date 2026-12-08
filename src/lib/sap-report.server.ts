@@ -1537,7 +1537,7 @@ export async function callApprovalChain(approver?: string): Promise<SapCallResul
     body: method === "DELETE" ? undefined : JSON.stringify(payload),
     username: username || undefined,
     password,
-    maxBytes: 2_000_000,
+    maxBytes: 10_000_000,
     timeoutMs: 120_000,
   });
 }
