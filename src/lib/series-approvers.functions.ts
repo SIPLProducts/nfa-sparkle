@@ -26,16 +26,19 @@ export const listSeriesApprovers = createServerFn({ method: "POST" })
     const { data: profs, error } = await db.from("profiles")
       .select("id, username, full_name, designation, company_series, status, is_active").in("company_series", overlapping);
     if (error) throw new Error(error.message);
-    const ids = (profs ?? []).map((p: any) => p.id);
+    const ids = new Set<string>((profs ?? []).map((p: any) => p.id));
     const adminIds = new Set<string>();
     const approverIds = new Set<string>();
-    if (ids.length) {
-      const [{ data: a }, { data: b }] = await Promise.all([
-        db.from("user_role_assignment").select("user_id, role_key").in("user_id", ids),
-        db.from("user_roles").select("user_id, role").in("user_id", ids),
+    if (ids.size) {
+      // Whole role tables matched in memory: listing every user ID in the URL exceeds gateway limits.
+      const [{ data: a, error: aErr }, { data: b, error: bErr }] = await Promise.all([
+        db.from("user_role_assignment").select("user_id, role_key").limit(50000),
+        db.from("user_roles").select("user_id, role").limit(50000),
       ]);
-      (a ?? []).forEach((r: any) => { if (isAdminRole(r.role_key)) adminIds.add(r.user_id); if (isApproverRole(r.role_key)) approverIds.add(r.user_id); });
-      (b ?? []).forEach((r: any) => { if (isAdminRole(r.role)) adminIds.add(r.user_id); if (isApproverRole(r.role)) approverIds.add(r.user_id); });
+      if (aErr) throw new Error(aErr.message);
+      if (bErr) throw new Error(bErr.message);
+      (a ?? []).forEach((r: any) => { if (!ids.has(r.user_id)) return; if (isAdminRole(r.role_key)) adminIds.add(r.user_id); if (isApproverRole(r.role_key)) approverIds.add(r.user_id); });
+      (b ?? []).forEach((r: any) => { if (!ids.has(r.user_id)) return; if (isAdminRole(r.role)) adminIds.add(r.user_id); if (isApproverRole(r.role)) approverIds.add(r.user_id); });
     }
     const users = filterRangeApprovers(target, (profs ?? []) as any, rangeOf, approverIds, adminIds, callerId)
       .sort((x, y) => String(x.username).localeCompare(String(y.username), undefined, { numeric: true }))
