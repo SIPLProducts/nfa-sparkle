@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, ExternalLink, Eye, FileText, Loader2, Paperclip, Upload } from "lucide-react";
+import { Download, Eye, FileText, Loader2, Paperclip, Upload } from "lucide-react";
 import { toast } from "@/lib/swal";
 import { loadViewerPdf } from "@/lib/pdf-viewer";
 
@@ -611,16 +611,6 @@ export function RecordAttachmentsDialog({
           <DialogHeader className="border-b border-border px-5 py-3 pr-12">
             <DialogTitle className="truncate font-display text-sm">{sapPreview?.name}</DialogTitle>
             <DialogDescription className="sr-only">Preview the selected attached document.</DialogDescription>
-            {sapPreview ? (
-              <div className="flex flex-wrap gap-2">
-                <Button asChild size="sm" variant="outline">
-                  <a href={sapPreview.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1.5 h-3.5 w-3.5" />Open in new tab</a>
-                </Button>
-                <Button asChild size="sm" variant="outline">
-                  <a href={sapPreview.url} download={sapPreview.name}><Download className="mr-1.5 h-3.5 w-3.5" />Download</a>
-                </Button>
-              </div>
-            ) : null}
           </DialogHeader>
           <div className="h-[75vh] w-full bg-muted/30">
             {sapPreview ? (
