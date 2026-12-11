@@ -10,6 +10,7 @@ import { loadWebPreviewForm } from "@/lib/web-preview-form";
 import { safeApprovalDetailMessage } from "@/lib/approval-print-document";
 import { usePrintFormLogo } from "@/hooks/use-print-form-logo";
 import { createPrintFormPdf, downloadPrintFormPdf } from "@/lib/print-form-pdf";
+import { loadViewerPdf } from "@/lib/pdf-viewer";
 
 export function RecordPreviewDialog({
   row,
@@ -59,10 +60,7 @@ export function RecordPreviewDialog({
 
         // Chrome's PDF plugin is blocked inside embedded/sandboxed frames, so
         // the pages are rendered to canvas with pdf.js instead of an <iframe>.
-        const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
-        const workerSrc = (await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")).default;
-        pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-        const loadingTask = pdfjs.getDocument({ data: bytes });
+        const loadingTask = await loadViewerPdf(bytes);
         pdfDocument = loadingTask;
         if (cancelled) { await loadingTask.destroy(); return; }
         const doc = await loadingTask.promise;

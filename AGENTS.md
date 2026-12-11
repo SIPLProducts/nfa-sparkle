@@ -36,3 +36,4 @@
 - User Management lists profiles and role assignments by reading whole tables and matching in memory, because filtering by every user ID in the request URL exceeds gateway URL limits in Production.
 - Create User password is optional (a random one is set when blank) because users choose their own through the welcome email; an entered password is still validated.
 - SAP replies are parsed leniently (control characters, truncated arrays) via `src/lib/sap-json-salvage.ts`, and raw data dumps are never shown as notices.
+- SAP PDF readers use the browser-only shared PDF loader with bundled, matching worker and decoder URLs so scanned JBIG2/JPX attachments render in preview and self-hosted releases.

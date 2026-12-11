@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { EnfaDocumentApprover, EnfaDocumentComment } from "@/components/document/EnfaDocument";
 import { mergePrintCommentSources, pairPrintCommentsWithApprovers, parsePrintCommentHistory } from "@/lib/print-comment-history";
 import { getApprovalPrintContext, getPrintInitiator, type ApprovalPrintContext } from "@/lib/print-initiator.functions";
+import { loadViewerPdf } from "@/lib/pdf-viewer";
 
 /** Reads an approver user id from a SAP row when the service supplies one. */
 export function sapApproverUserId(row: Record<string, unknown> | null | undefined, n: number): string {
@@ -57,10 +58,8 @@ async function loadSapPrintCommentHistory(enfaNumber: string): Promise<EnfaDocum
 
   const binary = atob(result.base64);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  const pdfjs = await import("pdfjs-dist");
-  const workerSrc = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+  const task = await loadViewerPdf(bytes);
+  const pdf = await task.promise;
   const lines: string[] = [];
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     const page = await pdf.getPage(pageNumber);

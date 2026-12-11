@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, Eye, FileText, Loader2, Paperclip, Upload } from "lucide-react";
+import { Download, ExternalLink, Eye, FileText, Loader2, Paperclip, Upload } from "lucide-react";
 import { toast } from "@/lib/swal";
+import { loadViewerPdf } from "@/lib/pdf-viewer";
 
 interface SapFileMeta {
   index: number;
@@ -198,6 +199,8 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
   const [text, setText] = useState<string | null>(null);
   const [sheets, setSheets] = useState<{ name: string; html: string }[] | null>(null);
   const [activeSheet, setActiveSheet] = useState(0);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [nativePdf, setNativePdf] = useState(false);
   const declared = resolveKind(mime, name);
   const [sniffed, setSniffed] = useState<DocKind | null>(null);
   const kind = declared === "none" ? (sniffed ?? "none") : declared;
@@ -210,6 +213,7 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
     setSheets(null);
     setSniffed(null);
     setActiveSheet(0);
+    setNativePdf(false);
   }, [url]);
 
   // SAP sometimes returns files without a usable name or MIME — look at the bytes.
@@ -246,8 +250,13 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
   }, [url, declared]);
 
   useEffect(() => {
-    if (kind === "image" || kind === "none") return;
+    if (kind === "image" || kind === "none" || nativePdf) return;
     let cancelled = false;
+    let pdfTask: { destroy: () => Promise<void> } | null = null;
+    if (kind === "pdf") {
+      setPdfLoading(true);
+      hostRef.current?.replaceChildren();
+    }
     (async () => {
       try {
         const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
@@ -281,10 +290,10 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
         }
 
         // pdf
-        const pdfjs = await import("pdfjs-dist");
-        const workerSrc = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
-        pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-        const doc = await pdfjs.getDocument({ data: bytes }).promise;
+        const task = await loadViewerPdf(bytes);
+        pdfTask = task;
+        if (cancelled) { await task.destroy(); return; }
+        const doc = await task.promise;
         if (cancelled) return;
         const host = hostRef.current;
         const width = Math.min(host?.clientWidth || 800, 900);
@@ -302,7 +311,8 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
           canvas.style.height = "auto";
           canvas.className = "rounded-lg border border-border bg-white";
           const ctx = canvas.getContext("2d");
-          if (ctx) await page.render({ canvas, canvasContext: ctx, viewport } as any).promise;
+          if (!ctx) throw new Error("PDF display is unavailable in this browser.");
+          await page.render({ canvas, canvasContext: ctx, viewport }).promise;
           frag.appendChild(canvas);
         }
         if (cancelled || !hostRef.current) return;
@@ -310,12 +320,15 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
         hostRef.current.appendChild(frag);
       } catch (e) {
         if (!cancelled) setErr(e instanceof Error ? e.message : "Could not render this document");
+      } finally {
+        if (!cancelled) setPdfLoading(false);
       }
     })();
     return () => {
       cancelled = true;
+      void pdfTask?.destroy();
     };
-  }, [url, kind]);
+  }, [url, kind, nativePdf]);
 
   const downloadFallback = (
     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground">
@@ -395,9 +408,19 @@ function SapDocViewer({ url, mime, name }: { url: string; mime: string; name: st
     );
   }
 
+  if (nativePdf) {
+    return <iframe src={url} title={name} className="h-full w-full border-0" />;
+  }
+
   return (
     <div className="h-full overflow-y-auto p-4">
-      {err ? <p className="text-sm text-destructive">{err}</p> : null}
+      {pdfLoading ? <p role="status" className="text-sm text-muted-foreground">Loading PDF…</p> : null}
+      {err ? (
+        <div className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
+          <p className="text-destructive">This PDF could not be displayed here. Open it in a new tab or download it.</p>
+          <Button size="sm" variant="outline" onClick={() => setNativePdf(true)}>Use browser PDF viewer</Button>
+        </div>
+      ) : null}
       <div ref={hostRef} className="flex flex-col gap-3" />
     </div>
   );
@@ -585,9 +608,19 @@ export function RecordAttachmentsDialog({
         }}
       >
         <DialogContent className="max-w-5xl p-0">
-          <DialogHeader className="border-b border-border px-5 py-3">
+          <DialogHeader className="border-b border-border px-5 py-3 pr-12">
             <DialogTitle className="truncate font-display text-sm">{sapPreview?.name}</DialogTitle>
             <DialogDescription className="sr-only">Preview the selected attached document.</DialogDescription>
+            {sapPreview ? (
+              <div className="flex flex-wrap gap-2">
+                <Button asChild size="sm" variant="outline">
+                  <a href={sapPreview.url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1.5 h-3.5 w-3.5" />Open in new tab</a>
+                </Button>
+                <Button asChild size="sm" variant="outline">
+                  <a href={sapPreview.url} download={sapPreview.name}><Download className="mr-1.5 h-3.5 w-3.5" />Download</a>
+                </Button>
+              </div>
+            ) : null}
           </DialogHeader>
           <div className="h-[75vh] w-full bg-muted/30">
             {sapPreview ? (
