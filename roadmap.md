@@ -1,6 +1,6 @@
 # Quality deployment recovery
 
-- [ ] Fix scanned SAP PDF viewing with bundled decoders, preview actions, and browser regression verification.
+- [x] Fix scanned SAP PDF viewing with bundled decoders and preview actions. Controlled browser checks verified all 10 uploaded scanned pages, exact-file download, reopening, phone actions, and invalid-PDF recovery. Live signed-in Production verification awaits deployment; no test account was created.
 
 - [x] Restyle Email Configuration to the screenshot-inspired compact two-column form without Reply Email or behavior changes; controlled desktop, current-size, and phone checks passed, including disabled actions, validation, password toggle, and cleared state. Build OK; production permissions were not changed.
 
