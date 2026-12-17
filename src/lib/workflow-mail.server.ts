@@ -542,7 +542,7 @@ export function renderWorkflowMailHtml(m: {
 <tr><td style="height:4px;line-height:4px;font-size:0;background:${accent}">&nbsp;</td></tr>
 <tr><td style="padding:34px 40px 8px;color:#334155;font-size:15px;line-height:1.7">
 <p style="margin:0 0 14px;color:#0f172a">Dear ${m.greetName ? esc(m.greetName) : "Sir/Madam"},</p>
-<p style="margin:0 0 18px"><span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${accent}1a;color:${accent};font-size:12px;font-weight:700;letter-spacing:.5px">${esc(m.label)}</span></p>
+${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${accent}1a;color:${accent};font-size:12px;font-weight:700;letter-spacing:.5px">${esc(m.label)}</span></p>`}
 <p style="margin:0 0 26px;color:#475569">${intro} The details are summarised below for your review.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">
 <tr><td style="padding:10px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}</table></td></tr></table>
