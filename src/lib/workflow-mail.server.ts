@@ -528,7 +528,6 @@ export function renderWorkflowMailHtml(m: {
   action: WorkflowAction; final: boolean; heading: string; label: string; enfaNo: string; subject?: string;
   actor: string; level?: number; comment: string; greetName?: string; date: Date; senderName?: string;
 }): string {
-  const sender = senderLabel(m.senderName);
   const title = m.final ? "NFA Fully Approved" : TITLES[m.action];
   const no = `<strong>ENFA ${esc(m.enfaNo)}</strong>`;
   const intro = m.final
@@ -581,7 +580,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <p style="margin:2px 0 0;color:#94a3b8;font-size:12px">Anumati Workflow Notification</p>
 </td></tr></table>
 </td></tr>
-<tr><td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 40px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.6">This is an automated notification. Please do not reply.<br>&copy; ${m.date.getFullYear()} ${esc(sender)}. All rights reserved.</td></tr>
+<tr><td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 40px;text-align:center;color:#94a3b8;font-size:12px;line-height:1.6">This is an automated notification. Please do not reply.<br>&copy; ${m.date.getFullYear()} Anumati. All rights reserved.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 

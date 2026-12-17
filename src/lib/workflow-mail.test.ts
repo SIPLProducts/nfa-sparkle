@@ -108,16 +108,16 @@ describe("clarification recipients", () => {
 import { renderWorkflowMailHtml as renderSig } from "./workflow-mail.server";
 describe("workflow mail signature", () => {
   const base = { action: "reject" as const, final: false, heading: "Rejected", label: "Rejected", enfaNo: "1", actor: "A", comment: "", date: new Date("2026-10-22T10:00:00Z") };
-  it("signs as Anumati while preserving Regards and the configured copyright name", () => {
+  it("signs and copyrights as Anumati while preserving Regards", () => {
     const h = renderSig({ ...base, senderName: "Ramky <ENFA>" });
     expect(h).toContain("Regards,");
     expect(h).toContain('font-size:16px">Anumati</p>');
-    expect(h).toContain("Ramky &lt;ENFA&gt;");
+    expect(h).toContain("2026 Anumati. All rights reserved.");
   });
   it("keeps the Anumati signature when the configured sender is blank", () => {
     const h = renderSig({ ...base, senderName: " " });
     expect(h).toContain('font-size:16px">Anumati</p>');
-    expect(h).toContain("2026 eNFA Portal. All rights reserved.");
+    expect(h).toContain("2026 Anumati. All rights reserved.");
   });
 });
 
