@@ -574,7 +574,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <p style="margin:0 0 26px;color:#475569">${intro} The details are summarised below for your review.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">
 <tr><td style="padding:10px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}</table></td></tr></table>
-<p style="margin:26px 0 0;color:#475569">You can review this NFA in the eNFA Portal.</p>
+<p style="margin:26px 0 0;color:#475569">You can review this NFA in the Anumati Portal.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 30px"><tr><td style="border-left:3px solid ${accent};padding:2px 0 2px 14px">
 <p style="margin:0;color:#475569">Regards,</p>
 <p style="margin:4px 0 0;color:#0b3a63;font-weight:700;font-size:16px">Anumati</p>
