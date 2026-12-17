@@ -1,12 +1,12 @@
 # Update workflow email footer
 
 ## Change
-Replace the workflow notification footer’s “Regards,” line and sender-name line with a single line reading **Anumati**. Apply the same sign-off to the plain-text version so both versions remain consistent across workflow notifications.
+Replace only the sender-name text below “Regards,” with **Anumati** in workflow notification emails. Keep “Regards,” unchanged. Apply the same name replacement to the plain-text sign-off so both versions remain consistent across workflow notifications.
 
 The shared HTML footer and plain-text sign-off are generated in `src/lib/workflow-mail.server.ts`.
 
 ## Preserve
-Leave every other email detail unchanged, including the uppercase ANUMATI header, footer’s workflow-notification caption, message body, Action By names, subject, configured sender address, recipients, SAP mappings, and sending behavior. Do not change welcome or password-reset emails.
+Leave every other email detail unchanged, including “Regards,”, the uppercase ANUMATI header, footer’s workflow-notification caption and copyright line, message body, Action By names, subject, configured sender address and name, recipients, SAP mappings, and sending behavior. Do not change welcome or password-reset emails.
 
 ## Verification
 Check the rendered HTML and plain-text sign-offs for all workflow notification variants, run the existing email regression tests, and confirm the latest application build result.
