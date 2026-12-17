@@ -507,7 +507,7 @@ export async function buildWorkflowMail(input: {
     action: input.action, final, heading, label, enfaNo: input.enfaNo, subject: input.context.subject,
     actor: actorName, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName,
   });
-  return { people, final, to, subject: `ENFA ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\nAnumati\n`, html };
+  return { people, final, to, subject: `ANUMATI ENFA NUMBER ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\nAnumati\n`, html };
 }
 
 /** Signature name: Email Configuration "From Name", else the portal name. */
