@@ -565,7 +565,7 @@ export function renderWorkflowMailHtml(m: {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0">
 <tr><td style="background:#0b3a63;background-image:linear-gradient(135deg,#0b3a63,#0166a8);padding:34px 40px 30px">
-<div style="color:#bfdbfe;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase">eNFA Portal &middot; Notification</div>
+<div style="color:#bfdbfe;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase">ANUMATI &middot; Notification</div>
 <div style="color:#ffffff;font-size:26px;line-height:1.3;font-weight:700;margin-top:10px">${esc(title)}</div></td></tr>
 <tr><td style="height:4px;line-height:4px;font-size:0;background:${accent}">&nbsp;</td></tr>
 <tr><td style="padding:34px 40px 8px;color:#334155;font-size:15px;line-height:1.7">
