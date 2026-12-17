@@ -325,6 +325,33 @@ async function loadSavedChain(enfaNo: string): Promise<string[]> {
 
 type MailProfile = { username: string | null; full_name: string | null; email: string | null; status: string | null };
 
+type ActorProfile = { full_name: string | null };
+
+async function lookupActorProfiles(field: "username" | "email", value: string): Promise<ActorProfile[]> {
+  const db = await admin();
+  const pattern = value.replace(/[\\%_]/g, "\\$&");
+  const { data, error } = await db.from("profiles").select("full_name").ilike(field, pattern).limit(2);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ActorProfile[];
+}
+
+/** Display-only resolution; never replace the SAP or approval-chain identity. */
+export async function resolveWorkflowActorName(
+  actor: string,
+  actorEmail: string,
+  lookup: (field: "username" | "email", value: string) => Promise<ActorProfile[]> = lookupActorProfiles,
+): Promise<string> {
+  for (const [field, value] of [["username", actor.trim()], ["email", actorEmail.trim()]] as const) {
+    if (!value) continue;
+    try {
+      const rows = await lookup(field, value);
+      const name = rows.length === 1 ? rows[0]?.full_name?.trim() : "";
+      if (name) return name;
+    } catch { /* Name lookup must never block the notification. */ }
+  }
+  return actor;
+}
+
 /** Matches identifiers to Email IDs: exact User ID / name / email first, then a name that matches exactly one user. Pure, so it can be tested. */
 export function matchEmails(identifiers: string[], profiles: MailProfile[]): string[] {
   const norm = (v: unknown) => String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -458,11 +485,12 @@ export async function buildWorkflowMail(input: {
   const to = (await resolveEmails(people)).filter((e) => !((input.action === "approve" && !final) || input.action === "clarification") || e.toLowerCase() !== input.actorEmail.toLowerCase());
   const label = final ? "Fully approved" : LABELS[input.action];
   const heading = input.action === "approve" && !final ? "Awaiting your approval" : label;
+  const actorName = await resolveWorkflowActorName(input.actor, input.actorEmail);
   const lines = [
     `ENFA No: ${input.enfaNo}`,
     input.context.subject ? `Subject: ${input.context.subject}` : "",
     `Action: ${label}`,
-    `By: ${input.actor}`,
+    `By: ${actorName}`,
     input.comment ? `Comment: ${input.comment}` : "",
   ].filter(Boolean);
   let greetName = "";
@@ -477,7 +505,7 @@ export async function buildWorkflowMail(input: {
   try { senderName = (await loadEmailConfig()).config.fromName ?? ""; } catch { /* fallback */ }
   const html = renderWorkflowMailHtml({
     action: input.action, final, heading, label, enfaNo: input.enfaNo, subject: input.context.subject,
-    actor: input.actor, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName,
+    actor: actorName, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName,
   });
   return { people, final, to, subject: `ENFA ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\n${senderLabel(senderName)}\n`, html };
 }
