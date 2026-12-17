@@ -507,7 +507,7 @@ export async function buildWorkflowMail(input: {
     action: input.action, final, heading, label, enfaNo: input.enfaNo, subject: input.context.subject,
     actor: actorName, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName,
   });
-  return { people, final, to, subject: `ENFA ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\n${senderLabel(senderName)}\n`, html };
+  return { people, final, to, subject: `ENFA ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\nAnumati\n`, html };
 }
 
 /** Signature name: Email Configuration "From Name", else the portal name. */
@@ -577,7 +577,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <p style="margin:26px 0 0;color:#475569">You can review this NFA in the eNFA Portal.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 30px"><tr><td style="border-left:3px solid ${accent};padding:2px 0 2px 14px">
 <p style="margin:0;color:#475569">Regards,</p>
-<p style="margin:4px 0 0;color:#0b3a63;font-weight:700;font-size:16px">${esc(sender)}</p>
+<p style="margin:4px 0 0;color:#0b3a63;font-weight:700;font-size:16px">Anumati</p>
 <p style="margin:2px 0 0;color:#94a3b8;font-size:12px">eNFA Workflow Notification</p>
 </td></tr></table>
 </td></tr>
