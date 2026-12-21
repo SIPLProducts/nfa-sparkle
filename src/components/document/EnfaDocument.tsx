@@ -48,6 +48,8 @@ export interface EnfaDocumentProps {
   logoSrc?: string;
   /** Overall record status, not an individual approver's status. */
   documentStatus?: string;
+  /** Display-only option for the Approvals web Preview; internal IDs remain intact. */
+  approvalPreview?: boolean;
   className?: string;
 }
 
@@ -102,6 +104,7 @@ export function EnfaDocument({
   comments = [],
   logoSrc,
   documentStatus,
+  approvalPreview = false,
   className,
 }: EnfaDocumentProps) {
   const normalized = normalizeEnfaDocument({
@@ -201,10 +204,12 @@ export function EnfaDocument({
                     {a ? (
                       <>
                         <div><span className="font-bold">Role:</span> {a.role || ""}</div>
-                        <div><span className="font-bold">User id:</span> {a.userId || ""}</div>
+                        {!approvalPreview && <div><span className="font-bold">User id:</span> {a.userId || ""}</div>}
                         <div className="enfa-approver-name">{a.name || ""}</div>
                         <div>{formatApproverDate(a.actedDate)}</div>
-                        {formatApproverTime(a.actedTime) && (
+                        {approvalPreview ? (
+                          <div><span className="font-bold">Time:</span> {formatApproverTime(a.actedTime)}</div>
+                        ) : formatApproverTime(a.actedTime) && (
                           <div className="font-bold">{formatApproverTime(a.actedTime)}</div>
                         )}
                       </>

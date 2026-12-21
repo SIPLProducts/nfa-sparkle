@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchResolvedSapApprovalFlow, mergeApprovalFlow, parseSapApprovalFlow } from "./sap-approval-flow";
+import { fetchResolvedSapApprovalFlow, mergeApprovalFlow, parseSapApprovalFlow, restrictToFlow } from "./sap-approval-flow";
 
 const sapRow = {
   DESIG1: "DIRE-PROJ", USERID1: "22007746",
@@ -10,6 +10,17 @@ const sapRow = {
 };
 
 describe("SAP approval flow", () => {
+  it("retains each API approval level's own time and internal ID in preview preparation", () => {
+    const flow = parseSapApprovalFlow({
+      DESIG1: "site head", USERID1: "1001", TIME1: "16:01:20",
+      DESIG2: "Deputy Gen", USERID2: "1002", TIME2: "16:02:07",
+      DESIG3: "Assistant", USERID3: "1003", TIME3: "160241",
+      DESIG4: "Reviewer", USERID4: "1004", TIME4: "",
+    });
+    const prepared = restrictToFlow([], flow);
+    expect(prepared.map((a) => a.actedTime)).toEqual(["16:01:20", "16:02:07", "160241", ""]);
+    expect(prepared.map((a) => a.userId)).toEqual(["1001", "1002", "1003", "1004"]);
+  });
   it("maps every populated designation and user ID in order", () => {
     expect(parseSapApprovalFlow([sapRow])).toEqual([
       { level: 1, role: "DIRE-PROJ", userId: "22007746", name: "", status: "", actedDate: "", actedTime: "" },

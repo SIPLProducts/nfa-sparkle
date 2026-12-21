@@ -152,7 +152,7 @@ export function RecordPreviewDialog({
 
           {!pdfLoading && descriptionForm ? (
             <div ref={descriptionRef} data-enfa-print-area className="enfa-print-area bg-white p-2">
-              <EnfaDocument {...normalizeEnfaDocument(descriptionForm)} logoSrc={logoSrc} documentStatus={descriptionForm.documentStatus} />
+              <EnfaDocument {...normalizeEnfaDocument(descriptionForm)} logoSrc={logoSrc} documentStatus={descriptionForm.documentStatus} approvalPreview={endpoint === "select" && detailEndpoint === "report"} />
             </div>
           ) : null}
 
