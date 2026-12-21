@@ -102,3 +102,9 @@
 - [x] Preserve the application destination through sign-in with existing access controls.
 - [x] Run regression tests, browser checks, and build verification — 84 focused tests and nine controlled Chromium checks passed; build OK.
 - [ ] Verify a newly delivered approval email against live Quality/SAP records after deployment — requires the company environment; no live email was sent here.
+
+# Reports and final-approval preview times
+
+- [x] Enable hide-User-ID / labelled-Time display in Reports Preview and newly generated portal approval PDFs, preserving SAP PDF/X selection and approval payloads.
+- [x] Verify per-level API time propagation, completed previews, PDF rendering, and build checks — 67 focused tests and six controlled browser checks passed; Reports PDF downloaded, API times visible, build OK. Approval PDF generator tested; existing PDF export styling was not changed.
+- [ ] Confirm the company application's post-final-approval SAP response and stored PDF — requires an authorized company account/response; middleware health is reachable, but no portal account matches the current user. Do not change existing stored PDFs or fabricate missing SAP times.

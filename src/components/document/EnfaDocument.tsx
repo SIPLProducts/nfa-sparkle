@@ -48,7 +48,7 @@ export interface EnfaDocumentProps {
   logoSrc?: string;
   /** Overall record status, not an individual approver's status. */
   documentStatus?: string;
-  /** Display-only option for the Approvals web Preview; internal IDs remain intact. */
+  /** Display-only option for Reports/Approvals Preview and approval PDFs; internal IDs remain intact. */
   approvalPreview?: boolean;
   className?: string;
 }

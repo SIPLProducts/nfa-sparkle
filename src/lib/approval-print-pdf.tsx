@@ -89,6 +89,7 @@ export async function createApprovalPrintFormPdf(input: {
         approvers={approvers}
         comments={comments}
         logoSrc={logoSrc}
+        approvalPreview
       />,
     );
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));

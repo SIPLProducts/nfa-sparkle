@@ -53,6 +53,33 @@ describe("complete shared web Print Form preparation", () => {
     expect(supplementPrintDetail({ FUNCT: "Type", APPR1: "Name", BUDGET_IMPACT: 0 }, { funct: "", APPR1: " ", BUDGET_IMPACT: null })).toEqual({ FUNCT: "Type", APPR1: "Name", BUDGET_IMPACT: 0 });
   });
 
+  it.each(["report", "approvals"] as const)("preserves final-approved per-level API times in %s Preview", async (screen) => {
+    mocks.flow.mockResolvedValue({ functionName: "Function", approvers: [
+      { level: 1, userId: "1001", name: "First approver", actedTime: "11:58:17" },
+      { level: 2, userId: "1006", name: "Final approver", actedTime: "12:03:05" },
+    ] });
+    const preview = await loadWebPreviewForm("record-id", screen, { STATUS: "APPROVED" }, new AbortController().signal);
+    expect(preview.documentStatus).toBe("APPROVED");
+    expect(preview.approvers?.map((a) => [a.level, a.userId, a.actedTime])).toEqual([
+      [1, "1001", "11:58:17"], [2, "1006", "12:03:05"],
+    ]);
+  });
+
+  it("fills a missing flow time only from that approver's detail, never from another level", async () => {
+    mocks.flow.mockResolvedValue({ functionName: "Function", approvers: [
+      { level: 1, userId: "1001", name: "First approver", actedTime: "11:58:17" },
+      { level: 2, userId: "1006", name: "Final approver", actedTime: "" },
+      { level: 3, userId: "1007", name: "Pending approver", actedTime: "" },
+    ] });
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
+      REFFLD: "record-id", SUBJECT: "Test", PSPNR: "Plant", FUNCT: "Type",
+      USERID1: "1001", TIME1: "11:58:17", USERID2: "1006", TIME2: "120305",
+      USERID3: "1007", TIME3: "",
+    })));
+    const result = await prepareWebPrintForm("record-id", "report", {});
+    expect(result.document.approvers.map((a) => a.actedTime)).toEqual(["11:58:17", "120305", ""]);
+  });
+
   it("uses the selected record and signed-in User ID for requests and preserves screen checks", async () => {
     await prepareWebPrintForm("record-id", "nfa_my", {});
     expect(mocks.saved).toHaveBeenCalledWith({ data: { enfaNumber: "record-id", screen: "nfa_my" } });
