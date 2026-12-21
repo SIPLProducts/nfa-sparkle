@@ -285,6 +285,10 @@ app.post("/mail/send", requireSecret, async (req, res) => {
   if (!s.host || !s.port || !p.from || !to.length) {
     return res.status(400).json({ ok: false, error: "smtp.host, smtp.port, from and to are required" });
   }
+  let attachments;
+  try { attachments = require("./mail-attachments").inlineMailAttachments(p.attachments); } catch (e) {
+    return res.status(400).json({ ok: false, error: e.message });
+  }
   let nodemailer;
   try { nodemailer = require("nodemailer"); } catch (_e) {
     return res.status(500).json({ ok: false, error: "nodemailer is not installed in the middleware. Run: npm install nodemailer" });
@@ -302,7 +306,7 @@ app.post("/mail/send", requireSecret, async (req, res) => {
       });
       return transporter.sendMail({
         from: p.from, to, cc: Array.isArray(p.cc) && p.cc.length ? p.cc : undefined,
-        subject: p.subject || "", text: p.text || undefined, html: p.html || undefined,
+        subject: p.subject || "", text: p.text || undefined, html: p.html || undefined, attachments,
       });
     };
     let info;

@@ -39,3 +39,5 @@
 - SAP PDF readers use the browser-only shared PDF loader with bundled, matching worker and decoder URLs so scanned JBIG2/JPX attachments render in preview and self-hosted releases.
 
 - Approval email links use the request portal host (same-host proxy headers only), with a server-only `PORTAL_PUBLIC_URL` override for Host-rewriting deployments; caller Origin never establishes an official email destination.
+
+- Workflow email logos use bounded server-prepared CID PNG attachments through direct SMTP and all middleware copies; relay attachments accept encoded image content only to prevent filesystem or remote-URL reads.

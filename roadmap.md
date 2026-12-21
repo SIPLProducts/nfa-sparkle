@@ -108,3 +108,10 @@
 - [x] Enable hide-User-ID / labelled-Time display in Reports Preview and newly generated portal approval PDFs, preserving SAP PDF/X selection and approval payloads.
 - [x] Verify per-level API time propagation, completed previews, PDF rendering, and build checks — 67 focused tests and six controlled browser checks passed; Reports PDF downloaded, API times visible, build OK. Approval PDF generator tested; existing PDF export styling was not changed.
 - [ ] Confirm the company application's post-final-approval SAP response and stored PDF — requires an authorized company account/response; middleware health is reachable, but no portal account matches the current user. Do not change existing stored PDFs or fabricate missing SAP times.
+
+# Approval email logo and visible application link
+
+- [x] Embed the existing logo and carry bounded inline attachments through direct and all middleware sending paths.
+- [x] Add an explicit application link and safe missing-address diagnostics; document deployment address configuration.
+- [x] Verify MIME, relay validation, notification regressions, browser layout/navigation and project checks — 120 focused tests, real-logo MIME, four desktop/phone layouts, and nine controlled navigation checks passed; build OK. Independent review finding corrected to preserve non-approval sending paths.
+- [ ] Verify new delivered emails in company Outlook/Gmail after deploying web and middleware together — requires deployment and test inboxes.

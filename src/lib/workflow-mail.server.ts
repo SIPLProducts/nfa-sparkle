@@ -1,6 +1,6 @@
 import { approvalApplicationLink } from "@/lib/application-link";
 import { MAX_APPROVAL_LEVELS } from "@/lib/sap-approval-chain";
-import anumatiEmailLogo from "@/assets/anumati-email-logo.png.asset.json";
+import { prepareWorkflowEmailImage, WORKFLOW_LOGO_URL, type InlineEmailImage } from "@/lib/workflow-email-image.server";
 /** Server-only SMTP configuration storage and workflow notification sending. */
 
 export interface EmailConfig {
@@ -82,7 +82,7 @@ async function transport(override?: Partial<EmailConfig>, overridePassword?: str
   const relayUrl = mw?.connection_mode === "proxy" && mw?.url ? `${String(mw.url).replace(/\/+$/, "")}/mail/send` : "";
 
   const transporter = {
-    async sendMail(msg: { from: string; to: string | string[]; cc?: string[]; subject: string; text?: string; html?: string }) {
+    async sendMail(msg: { from: string; to: string | string[]; cc?: string[]; subject: string; text?: string; html?: string; attachments?: InlineEmailImage[] }) {
       if (relayUrl) {
         let res: Response | null = null;
         try {
@@ -464,9 +464,10 @@ async function sendWorkflowNotification(raw: Parameters<typeof notifyWorkflowAct
   }
   try {
     const { transporter, from } = await transport();
-    const sent: any = await transporter.sendMail({ from, to: mail.to, cc: config.cc.length ? config.cc : undefined, subject: mail.subject, text: mail.text, html: mail.html });
+    const prepared = input.action === "approve" ? await prepareWorkflowEmailImage(mail) : null;
+    const sent: any = await transporter.sendMail({ from, to: mail.to, cc: config.cc.length ? config.cc : undefined, subject: mail.subject, text: mail.text, html: prepared?.html ?? mail.html, ...(prepared ? { attachments: prepared.attachments } : {}) });
     console.info(`[workflow-mail] ${input.enfaNo} ${input.action}: sent to ${mail.to.join(", ")}`);
-    await record("sent", undefined, sent?.via);
+    await record("sent", undefined, prepared ? `${sent?.via ?? "unknown"},logo:${prepared.logoStatus}` : sent?.via);
   } catch (e) {
     const msg = friendlyMailError(e);
     console.warn(`[workflow-mail] ${input.enfaNo} ${input.action}: failed — ${msg}`);
@@ -490,6 +491,7 @@ export async function buildWorkflowMail(input: {
   const heading = input.action === "approve" && !final ? "Awaiting your approval" : label;
   const actorName = await resolveWorkflowActorName(input.actor, input.actorEmail);
   const applicationUrl = input.action === "approve" ? approvalApplicationLink(input.portalOrigin, input.enfaNo, final) : "";
+  if (input.action === "approve" && !applicationUrl) console.warn("[workflow-mail] application link omitted: valid portal address or application number missing; check PORTAL_PUBLIC_URL");
   const lines = [
     `ENFA No: ${input.enfaNo}`,
     input.context.subject ? `Subject: ${input.context.subject}` : "",
@@ -569,7 +571,7 @@ export function renderWorkflowMailHtml(m: {
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0">
 <tr><td style="background:#0b3a63;background-image:linear-gradient(135deg,#0b3a63,#0166a8);padding:34px 40px 30px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td width="108" valign="middle" style="width:108px;vertical-align:middle;padding-right:16px"><img src="${esc(new URL(anumatiEmailLogo.url, "https://enfa.siplproducts.com").href)}" alt="Anumati logo" width="108" height="46" style="display:block;width:108px;height:46px;border:0;border-radius:6px"></td>
+<td width="108" valign="middle" style="width:108px;vertical-align:middle;padding-right:16px"><img src="${esc(WORKFLOW_LOGO_URL)}" alt="Anumati logo" width="108" height="46" style="display:block;width:108px;height:46px;border:0;border-radius:6px"></td>
 <td valign="middle" style="vertical-align:middle">
 <div style="color:#bfdbfe;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase">ANUMATI &middot; Notification</div>
 <div style="color:#ffffff;font-size:26px;line-height:1.3;font-weight:700;margin-top:10px">${esc(title)}</div>
@@ -582,6 +584,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">
 <tr><td style="padding:10px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}</table></td></tr></table>
 <p style="margin:26px 0 0;color:#475569">You can review this NFA in the ${m.applicationUrl ? `<a href="${esc(m.applicationUrl)}" style="color:#0166a8;text-decoration:underline">Anumati Portal</a>` : "Anumati Portal"}.</p>
+${m.action === "approve" && m.applicationUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr><td bgcolor="#0166a8" style="background:#0166a8;border-radius:4px;mso-padding-alt:12px 20px"><a href="${esc(m.applicationUrl)}" style="display:inline-block;padding:12px 20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:underline">Open Application</a></td></tr></table>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 30px"><tr><td style="border-left:3px solid ${accent};padding:2px 0 2px 14px">
 <p style="margin:0;color:#475569">Regards,</p>
 <p style="margin:4px 0 0;color:#0b3a63;font-weight:700;font-size:16px">Anumati</p>

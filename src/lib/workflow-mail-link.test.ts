@@ -14,6 +14,7 @@ describe("approval notification links", () => {
     expect(mail.html).toContain('href="http://localhost:8080/approvals?enfa=100071"');
     expect(mail.text).toContain("http://localhost:8080/approvals?enfa=100071");
     expect(mail.subject).toBe("ANUMATI ENFA NUMBER 100071 — Awaiting your approval");
+    expect(mail.html).toContain(">Open Application</a>");
     mkdirSync("/tmp/browser/email-application", { recursive: true });
     writeFileSync("/tmp/browser/email-application/email.html", mail.html);
   });
@@ -22,6 +23,7 @@ describe("approval notification links", () => {
     expect(mail.html).toContain('href="http://10.200.1.7:8081/nfa/my?enfa=100071"');
     expect(mail.text).toContain("http://10.200.1.7:8081/nfa/my?enfa=100071");
     expect(mail.people).toEqual(["INIT"]);
+    expect(mail.html).toContain(">Open Application</a>");
   });
   it.each(["reject", "back_to_initiator", "clarification"] as const)("leaves %s notification unchanged", async (action) => {
     const before = await buildWorkflowMail({ ...input, action });
@@ -35,5 +37,6 @@ describe("approval notification links", () => {
     const mail = await buildWorkflowMail({ ...input, action: "approve", portalOrigin: "javascript:alert(1)" });
     expect(mail.html).toContain("You can review this NFA in the Anumati Portal.");
     expect(mail.html).not.toContain("javascript:");
+    expect(mail.html).not.toContain(">Open Application</a>");
   });
 });
