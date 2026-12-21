@@ -37,3 +37,5 @@
 - Create User password is optional (a random one is set when blank) because users choose their own through the welcome email; an entered password is still validated.
 - SAP replies are parsed leniently (control characters, truncated arrays) via `src/lib/sap-json-salvage.ts`, and raw data dumps are never shown as notices.
 - SAP PDF readers use the browser-only shared PDF loader with bundled, matching worker and decoder URLs so scanned JBIG2/JPX attachments render in preview and self-hosted releases.
+
+- Approval email links use the request portal host (same-host proxy headers only), with a server-only `PORTAL_PUBLIC_URL` override for Host-rewriting deployments; caller Origin never establishes an official email destination.

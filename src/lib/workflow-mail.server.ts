@@ -1,3 +1,4 @@
+import { approvalApplicationLink } from "@/lib/application-link";
 import { MAX_APPROVAL_LEVELS } from "@/lib/sap-approval-chain";
 import anumatiEmailLogo from "@/assets/anumati-email-logo.png.asset.json";
 /** Server-only SMTP configuration storage and workflow notification sending. */
@@ -397,6 +398,7 @@ export async function notifyWorkflowAction(raw: {
   context: WorkflowNotifyContext;
   /** Context resolved before the SAP action (used for Reject, when SAP no longer returns the record afterwards). */
   preResolved?: { context: WorkflowNotifyContext; source: string } | null;
+  portalOrigin?: string;
 }) {
   try {
     await sendWorkflowNotification(raw);
@@ -480,13 +482,14 @@ export async function listEmailLog(limit = 20) {
 
 /** Works out recipients and text without sending (used for dry-run checks). */
 export async function buildWorkflowMail(input: {
-  action: WorkflowAction; enfaNo: string; comment: string; actor: string; actorEmail: string; context: WorkflowNotifyContext;
+  action: WorkflowAction; enfaNo: string; comment: string; actor: string; actorEmail: string; context: WorkflowNotifyContext; portalOrigin?: string;
 }) {
   const { people, final } = pickRecipients(input.action, input.context);
   const to = (await resolveEmails(people)).filter((e) => !((input.action === "approve" && !final) || input.action === "clarification") || e.toLowerCase() !== input.actorEmail.toLowerCase());
   const label = final ? "Fully approved" : LABELS[input.action];
   const heading = input.action === "approve" && !final ? "Awaiting your approval" : label;
   const actorName = await resolveWorkflowActorName(input.actor, input.actorEmail);
+  const applicationUrl = input.action === "approve" ? approvalApplicationLink(input.portalOrigin, input.enfaNo, final) : "";
   const lines = [
     `ENFA No: ${input.enfaNo}`,
     input.context.subject ? `Subject: ${input.context.subject}` : "",
@@ -506,9 +509,9 @@ export async function buildWorkflowMail(input: {
   try { senderName = (await loadEmailConfig()).config.fromName ?? ""; } catch { /* fallback */ }
   const html = renderWorkflowMailHtml({
     action: input.action, final, heading, label, enfaNo: input.enfaNo, subject: input.context.subject,
-    actor: actorName, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName,
+    actor: actorName, level: input.context.level, comment: input.comment, greetName, date: new Date(), senderName, applicationUrl,
   });
-  return { people, final, to, subject: `ANUMATI ENFA NUMBER ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}\n\nRegards,\nAnumati\n`, html };
+  return { people, final, to, subject: `ANUMATI ENFA NUMBER ${input.enfaNo} — ${heading}`, text: `${heading}\n\n${lines.join("\n")}${applicationUrl ? `\n\nYou can review this NFA in the Anumati Portal: ${applicationUrl}` : ""}\n\nRegards,\nAnumati\n`, html };
 }
 
 /** Signature name: Email Configuration "From Name", else the portal name. */
@@ -527,7 +530,7 @@ const TITLES: Record<WorkflowAction, string> = {
 /** Branded HTML body for workflow emails. Pure, so it can be tested. */
 export function renderWorkflowMailHtml(m: {
   action: WorkflowAction; final: boolean; heading: string; label: string; enfaNo: string; subject?: string;
-  actor: string; level?: number; comment: string; greetName?: string; date: Date; senderName?: string;
+  actor: string; level?: number; comment: string; greetName?: string; date: Date; senderName?: string; applicationUrl?: string;
 }): string {
   const title = m.final ? "NFA Fully Approved" : TITLES[m.action];
   const no = `<strong>ENFA ${esc(m.enfaNo)}</strong>`;
@@ -578,7 +581,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <p style="margin:0 0 26px;color:#475569">${intro} The details are summarised below for your review.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">
 <tr><td style="padding:10px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}</table></td></tr></table>
-<p style="margin:26px 0 0;color:#475569">You can review this NFA in the Anumati Portal.</p>
+<p style="margin:26px 0 0;color:#475569">You can review this NFA in the ${m.applicationUrl ? `<a href="${esc(m.applicationUrl)}" style="color:#0166a8;text-decoration:underline">Anumati Portal</a>` : "Anumati Portal"}.</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 30px"><tr><td style="border-left:3px solid ${accent};padding:2px 0 2px 14px">
 <p style="margin:0;color:#475569">Regards,</p>
 <p style="margin:4px 0 0;color:#0b3a63;font-weight:700;font-size:16px">Anumati</p>

@@ -1,3 +1,4 @@
+import { applicationPortalOrigin } from "@/lib/application-link";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/public/enfa-approve")({
@@ -163,6 +164,7 @@ export const Route = createFileRoute("/api/public/enfa-approve")({
             const preResolved = await preResolvedP;
             await mailMod.notifyWorkflowAction({
               preResolved,
+              portalOrigin: applicationPortalOrigin(request, process.env["PORTAL_PUBLIC_URL"]),
               action: rawAction as (typeof allowed)[number],
               enfaNo: reffld,
               comment: String(input.comment ?? ""),

@@ -1,3 +1,5 @@
+import { applicationSearch } from "@/lib/application-link";
+import { useEmailApplication } from "@/hooks/use-email-application";
 import { createFileRoute } from "@tanstack/react-router";
 import { actionPdfStatus } from "@/lib/print-form-status";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -31,6 +33,7 @@ import { mergeCompletePrintComments } from "@/lib/print-comment-history";
 import { editPayloadReadsFor } from "@/lib/approval-action-sources";
 
 export const Route = createFileRoute("/_authed/approvals")({
+  validateSearch: applicationSearch,
   head: () => ({
     meta: [
       { title: "Approvals Inbox | NFA Portal" },
@@ -125,9 +128,10 @@ function currentLevel(row: SapReportRow): number {
 }
 
 function ApprovalsInbox() {
+  const { enfa } = applicationSearch(Route.useSearch());
   
   const [rows, setRows] = useState<SapReportRow[]>([]);
-  const [, setFetchedAt] = useState(0);
+  const [fetchedAt, setFetchedAt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -240,6 +244,12 @@ function ApprovalsInbox() {
 
   const { count: visibleCount, setSentinel, hasMore } = useInfiniteVisible(filtered.length, 10, 10);
   const visible = filtered.slice(0, visibleCount);
+
+  useEmailApplication(enfa, !loading && !error && fetchedAt > 0, rows, (row) => val(row, "REFFLD"), (row, number) => {
+    setQ(number);
+    setSelected(row);
+    setPreviewOpen(true);
+  });
 
   const selectedRow = selected;
   const selectedEnfaNo = selectedRow ? val(selectedRow, "REFFLD") : "";

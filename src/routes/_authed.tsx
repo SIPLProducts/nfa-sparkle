@@ -1,3 +1,4 @@
+import { safePortalReturn } from "@/lib/application-link";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
@@ -12,15 +13,17 @@ export const Route = createFileRoute("/_authed")({
 function AuthedLayout() {
   const { user, loading, canAccess } = useAuth();
   const nav = useNavigate();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const location = useRouterState({ select: (state) => state.location });
+  const pathname = location.pathname;
   const currentScreen = SCREENS.find(({ path }) =>
     path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`),
   );
   const firstAllowedPath = SCREENS.find(({ key }) => canAccess(key))?.path;
   useEffect(() => {
-    if (loading) return;
+    if (loading || pathname === "/auth") return;
     if (!user) {
-      nav({ to: "/auth", replace: true });
+      const redirect = safePortalReturn(location.href);
+      nav({ to: "/auth", search: redirect ? { redirect } : {}, replace: true });
       return;
     }
     if (currentScreen && !canAccess(currentScreen.key)) {
@@ -29,7 +32,7 @@ function AuthedLayout() {
         nav({ to: firstAllowedPath, replace: true });
       }
     }
-  }, [canAccess, currentScreen, firstAllowedPath, loading, nav, pathname, user]);
+  }, [canAccess, currentScreen, firstAllowedPath, loading, location.href, nav, pathname, user]);
   if (loading || !user || (currentScreen && !canAccess(currentScreen.key))) {
     return <div className="flex min-h-screen items-center justify-center bg-[#eef3f8] text-slate-600">Loading…</div>;
   }

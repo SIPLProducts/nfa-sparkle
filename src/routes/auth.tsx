@@ -1,3 +1,4 @@
+import { safePortalReturn } from "@/lib/application-link";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -18,6 +19,10 @@ import { AnumatiWordmark } from "@/components/brand/AnumatiWordmark";
 import { ShieldCheck, Workflow, FileCheck2, Lock } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const redirect = safePortalReturn(search["redirect"]);
+    return redirect ? { redirect } : {};
+  },
   head: () => ({ meta: [
     { title: "Anumati – Sign in" },
     { name: "description", content: "Sign in to manage eNFA requests, approvals, and SAP reports." },
@@ -30,6 +35,8 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const search = Route.useSearch();
+  const redirect = safePortalReturn(search.redirect);
   const { user, loading, canAccess } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState("");
@@ -56,8 +63,8 @@ function AuthPage() {
   const firstAllowedPath = SCREENS.find(({ key }) => canAccess(key))?.path ?? "/";
 
   useEffect(() => {
-    if (!loading && user) nav({ to: firstAllowedPath, replace: true });
-  }, [loading, user, nav, firstAllowedPath]);
+    if (!loading && user) nav({ to: redirect ?? firstAllowedPath, replace: true });
+  }, [loading, user, nav, firstAllowedPath, redirect]);
 
   async function signIn() {
     setBusy(true);
