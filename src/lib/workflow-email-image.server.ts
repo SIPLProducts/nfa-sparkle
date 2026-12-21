@@ -36,10 +36,11 @@ export async function prepareWorkflowEmailImage<T extends { html: string }>(mail
     const bytes = Buffer.concat(chunks, length);
     if (!bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) throw new Error("Logo is not a PNG");
     const attachments: InlineEmailImage[] = [{ filename: "anumati-logo.png", content: bytes.toString("base64"), encoding: "base64", contentType: "image/png", contentDisposition: "inline", cid: WORKFLOW_LOGO_CID }];
-    return { ...mail, html: mail.html.replace(`src="${WORKFLOW_LOGO_URL}"`, `src="cid:${WORKFLOW_LOGO_CID}"`), attachments, logoStatus: "inline" as const };
-  } catch {
+    return { ...mail, html: mail.html.replace(`src="${WORKFLOW_LOGO_URL}"`, `src="cid:${WORKFLOW_LOGO_CID}"`), attachments, logoFailure: "", logoStatus: "inline" as const };
+  } catch (error) {
     // Keep existing email delivery even when the asset host cannot be reached.
     console.warn("[workflow-mail] inline logo unavailable; using external-image fallback");
-    return { ...mail, attachments: [] as InlineEmailImage[], logoStatus: "fallback" as const };
+    const logoFailure = error instanceof Error && error.name === "TimeoutError" ? "timeout" : error instanceof Error && error.message === "Logo exceeds image limit" ? "oversized" : error instanceof Error && error.message === "Logo is not a PNG" ? "invalid-png" : "unavailable";
+    return { ...mail, attachments: [] as InlineEmailImage[], logoFailure, logoStatus: "fallback" as const };
   }
 }

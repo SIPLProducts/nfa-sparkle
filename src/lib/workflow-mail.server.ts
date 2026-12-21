@@ -97,7 +97,18 @@ async function transport(override?: Partial<EmailConfig>, overridePassword?: str
         }
         if (res) {
           const body = await res.json().catch(() => ({} as any));
-          if (res.ok && body?.ok) return { ...body, via: "relay" };
+          if (res.ok && body?.ok) {
+            // SMTP already accepted this message: never resend because an old relay lacks diagnostics.
+            let logoRelay = "unverified";
+            if (msg.attachments?.length) {
+              const expected = msg.attachments;
+              const acknowledged = Array.isArray(body.inlineImages) && body.inlineImages.length === expected.length && expected.every((image) =>
+                body.inlineImages.some((item: any) => item?.cid === image.cid && item?.bytes === Buffer.from(image.content, "base64").length));
+              logoRelay = acknowledged ? "acknowledged" : "unverified";
+              if (!acknowledged) console.warn("[workflow-mail] SMTP accepted; inline logo forwarding unverified. Deploy middleware inline-png-ack-v1; do not resend this message.");
+            }
+            return { ...body, via: "relay", logoRelay };
+          }
           // Real SMTP rejections (bad credentials) are reported; relay/tunnel faults fall back to direct SMTP.
           if (body?.code === "EAUTH") {
             const err: any = new Error(body?.error || `Email relay failed (${res.status})`);
@@ -467,7 +478,7 @@ async function sendWorkflowNotification(raw: Parameters<typeof notifyWorkflowAct
     const prepared = input.action === "approve" ? await prepareWorkflowEmailImage(mail) : null;
     const sent: any = await transporter.sendMail({ from, to: mail.to, cc: config.cc.length ? config.cc : undefined, subject: mail.subject, text: mail.text, html: prepared?.html ?? mail.html, ...(prepared ? { attachments: prepared.attachments } : {}) });
     console.info(`[workflow-mail] ${input.enfaNo} ${input.action}: sent to ${mail.to.join(", ")}`);
-    await record("sent", undefined, prepared ? `${sent?.via ?? "unknown"},logo:${prepared.logoStatus}` : sent?.via);
+    await record("sent", undefined, prepared ? `${sent?.via ?? "unknown"},logo:${prepared.logoStatus}${sent?.via === "relay" && prepared.attachments.length ? `,logo-relay:${sent?.logoRelay ?? "unverified"}` : ""}${prepared.logoFailure ? `,logo-error:${prepared.logoFailure}` : ""}` : sent?.via);
   } catch (e) {
     const msg = friendlyMailError(e);
     console.warn(`[workflow-mail] ${input.enfaNo} ${input.action}: failed — ${msg}`);

@@ -256,6 +256,8 @@ app.get("/health", (_req, res) => {
     port: PORT,
     uptimeSec: Math.round(process.uptime()),
     getBodySupported: true,
+    mailInlineImages: true,
+    mailRelease: "inline-png-ack-v1",
     systems: systems.map((s) => ({ key: s.key, label: s.label || s.key, target: baseUrlOf(s), client: s.client })),
   });
 });
@@ -317,7 +319,9 @@ app.post("/mail/send", requireSecret, async (req, res) => {
       info = await send();
     }
     console.log(`[middleware] MAIL sent to ${to.join(", ")} id=${info.messageId}`);
-    res.json({ ok: true, messageId: info.messageId });
+    const inlineImages = (attachments || []).map((a) => ({ cid: a.cid, bytes: Buffer.from(a.content, "base64").length }));
+    console.log(`[middleware] MAIL inline images=${inlineImages.length} bytes=${inlineImages.reduce((sum, a) => sum + a.bytes, 0)}`);
+    res.json({ ok: true, messageId: info.messageId, mailRelease: "inline-png-ack-v1", inlineImages });
   } catch (e) {
     console.error(`[middleware] MAIL failed: ${(e && e.message) || e}`);
     res.status(502).json({ ok: false, code: e && e.code, error: (e && e.message) || String(e) });

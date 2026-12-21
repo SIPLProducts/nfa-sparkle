@@ -26,6 +26,22 @@ describe("workflow delivery paths", () => {
     expect(message["attachments"]).toEqual([expect.objectContaining({ content: png.toString("base64"), cid: WORKFLOW_LOGO_CID })]);
     expect(state.log).toHaveBeenCalledWith(expect.objectContaining({ status: "sent", source: expect.stringContaining("logo:inline") }));
   });
+  it.each([false, true])("records relay acknowledgement=%s without resending an accepted email", async (acknowledged) => {
+    state.relay = true;
+    const fetcher = vi.fn<typeof fetch>(async (url) => String(url).includes("relay.test") ? new Response(JSON.stringify({ ok: true, ...(acknowledged ? { inlineImages: [{ cid: WORKFLOW_LOGO_CID, bytes: png.length }] } : {}) }), { headers: { "content-type": "application/json" } }) : new Response(png));
+    vi.stubGlobal("fetch", fetcher);
+    await notifyWorkflowAction({ ...input, preResolved: { context: input.context, source: "test" } });
+    expect(fetcher.mock.calls.filter(([url]) => String(url).includes("relay.test"))).toHaveLength(1);
+    expect(state.send).not.toHaveBeenCalled();
+    expect(state.log).toHaveBeenCalledWith(expect.objectContaining({ status: "sent", source: expect.stringContaining(`logo-relay:${acknowledged ? "acknowledged" : "unverified"}`) }));
+  });
+  it("does not treat the wrong attachment bytes as a verified relay delivery", async () => {
+    state.relay = true;
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async (url) => String(url).includes("relay.test") ? new Response(JSON.stringify({ ok: true, inlineImages: [{ cid: WORKFLOW_LOGO_CID, bytes: 1 }] })) : new Response(png)));
+    await notifyWorkflowAction({ ...input, preResolved: { context: input.context, source: "test" } });
+    expect(state.send).not.toHaveBeenCalled();
+    expect(state.log).toHaveBeenCalledWith(expect.objectContaining({ status: "sent", source: expect.stringContaining("logo-relay:unverified") }));
+  });
   it.each(["reject", "back_to_initiator", "clarification"] as const)("leaves %s delivery unchanged", async (action) => {
     const fetcher = vi.fn<typeof fetch>(); vi.stubGlobal("fetch", fetcher);
     await notifyWorkflowAction({ ...input, action, preResolved: { context: input.context, source: "test" } });

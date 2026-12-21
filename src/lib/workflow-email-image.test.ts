@@ -25,6 +25,7 @@ describe("inline workflow image", () => {
     expect(result.attachments).toEqual([]);
     expect(result.html).toBe(mail.html);
     expect(result.logoStatus).toBe("fallback");
+    expect(["unavailable", "invalid-png", "oversized"]).toContain(result.logoFailure);
   });
   it("composes a related PNG with a matching CID and HTML/plain-text alternatives", async () => {
     const prepared = await prepareWorkflowEmailImage(mail, fetchPng);
@@ -46,6 +47,13 @@ for (const folder of ["middleware", "deployment/Quality/middleware", "deployment
   const { inlineMailAttachments } = require(new URL("mail-attachments.js", base).pathname) as { inlineMailAttachments: (v: unknown) => unknown };
   describe(`${folder} inline attachments`, () => {
     const valid = { filename: "anumati-logo.png", cid: WORKFLOW_LOGO_CID, content: png.toString("base64"), encoding: "base64", contentType: "image/png", contentDisposition: "inline" };
+    it("advertises an identifiable inline-image release without sending mail", () => {
+      const source = readFileSync(new URL("server.js", base), "utf8");
+      const block = source.slice(source.indexOf('app.get("/health"'), source.indexOf('app.get("/systems"'));
+      const json = vi.fn();
+      runInNewContext(block, { app: { get: (_path: string, handler: (req: unknown, res: unknown) => void) => handler({}, { json }) }, loadSystems: () => [], VERSION: "1.1.0", PORT: 3008, process: { uptime: () => 1 } });
+      expect(json).toHaveBeenCalledWith(expect.objectContaining({ mailInlineImages: true, mailRelease: "inline-png-ack-v1" }));
+    });
     it("preserves normal emails and the exact inline image", () => {
       expect(inlineMailAttachments(undefined)).toBeUndefined();
       expect(inlineMailAttachments([valid])).toEqual([valid]);
@@ -56,11 +64,12 @@ for (const folder of ["middleware", "deployment/Quality/middleware", "deployment
       const block = source.slice(source.indexOf('app.post("/mail/send"'), source.indexOf('\n/**\n * POST /sap/call'));
       const sendMail = vi.fn(async () => ({ messageId: "test" }));
       let handler!: (req: unknown, res: unknown) => Promise<void>;
-      runInNewContext(block, { app: { post: (_path: string, _guard: unknown, fn: typeof handler) => { handler = fn; } }, requireSecret: () => {}, require: (name: string) => name === "nodemailer" ? { createTransport: () => ({ sendMail }) } : name === "./mail-attachments" ? { inlineMailAttachments } : { resolveSmtpHost: async (host: string) => host, isTransientNetworkError: () => false }, console: { log: () => {}, error: () => {}, warn: () => {} } });
+      runInNewContext(block, { Buffer, app: { post: (_path: string, _guard: unknown, fn: typeof handler) => { handler = fn; } }, requireSecret: () => {}, require: (name: string) => name === "nodemailer" ? { createTransport: () => ({ sendMail }) } : name === "./mail-attachments" ? { inlineMailAttachments } : { resolveSmtpHost: async (host: string) => host, isTransientNetworkError: () => false }, console: { log: () => {}, error: () => {}, warn: () => {} } });
       const res = { status: vi.fn(), json: vi.fn() }; res.status.mockReturnValue(res);
       const body = { smtp: { host: "smtp.test", port: 465 }, from: "from@example.test", to: ["to@example.test"], html: mail.html, attachments: [valid] };
       await handler({ body }, res);
       expect(sendMail).toHaveBeenCalledWith(expect.objectContaining({ html: mail.html, attachments: [valid] }));
+      expect(res.json).toHaveBeenCalledWith({ ok: true, messageId: "test", mailRelease: "inline-png-ack-v1", inlineImages: [{ cid: WORKFLOW_LOGO_CID, bytes: png.length }] });
       sendMail.mockClear();
       await handler({ body: { ...body, attachments: [{ ...valid, path: "/etc/passwd" }] } }, res);
       expect(res.status).toHaveBeenCalledWith(400);

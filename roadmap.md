@@ -115,3 +115,10 @@
 - [x] Add an explicit application link and safe missing-address diagnostics; document deployment address configuration.
 - [x] Verify MIME, relay validation, notification regressions, browser layout/navigation and project checks — 120 focused tests, real-logo MIME, four desktop/phone layouts, and nine controlled navigation checks passed; build OK. Independent review finding corrected to preserve non-approval sending paths.
 - [ ] Verify new delivered emails in company Outlook/Gmail after deploying web and middleware together — requires deployment and test inboxes.
+
+# Approval logo delivery investigation
+
+- [x] Verify the public PNG and inspect direct SMTP, generic relay, Quality relay and Production relay paths; template and links remain unchanged.
+- [x] Add identifiable relay capability, attachment acknowledgements and separate preparation/forwarding diagnostics without duplicate resending.
+- [x] Run regression, MIME and project checks — 126 tests, four decoded-logo desktop/phone layouts, middleware syntax and build checks passed; independent review clean.
+- [ ] Activate updated middleware on the company server and verify a newly received email — requires company deployment access and an authorized test inbox. The running tunnel currently does not advertise inline-image capability.
