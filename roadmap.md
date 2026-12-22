@@ -132,3 +132,8 @@
 
 - [x] Add centered, layout-preserving request tracking across portal APIs and Lovable Cloud calls.
 - [x] Verify concurrent completion, failures, body reading, cancellation, interaction blocking, and browser behavior with controlled requests; real company workflow verification awaits web deployment.
+
+# Role-specific Dashboard API payload
+
+- [x] Omit User ID for the server-verified active Admin role; preserve other roles, permissions, and SAP transport.
+- [x] Verify role-switch refresh, focused regressions, and build results — 43 regression tests and four controlled Chromium checks passed; build OK, independent review clean. Live company SAP verification requires deploying the updated web release.

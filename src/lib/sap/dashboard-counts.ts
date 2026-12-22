@@ -8,7 +8,8 @@ export interface DashboardCounts {
 
 export const DASHBOARD_COUNTS_ENDPOINT_NAMES = ["Dashboard Count Api", "%dashboard count%"] as const;
 
-export function buildDashboardCountsPayload(userName: string) {
+export function buildDashboardCountsPayload(userName: string, isAdmin = false) {
+  if (isAdmin) return { dashboard: {} };
   return { dashboard: { user_name: String(userName ?? "").trim().toUpperCase() } };
 }
 

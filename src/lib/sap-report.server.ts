@@ -1590,7 +1590,7 @@ export async function callApproverGetDetail(input: { check: string; plant: strin
 }
 
 /** Dashboard status counts for a user via the settings-driven "Dashboard Count Api" endpoint. */
-export async function callDashboardCounts(userName: string): Promise<SapCallResult> {
+export async function callDashboardCounts(userName: string, isAdmin = false): Promise<SapCallResult> {
   const db = await admin();
   const { DASHBOARD_COUNTS_ENDPOINT_NAMES, buildDashboardCountsPayload } = await import("@/lib/sap/dashboard-counts");
   let ep: any = null;
@@ -1620,7 +1620,7 @@ export async function callDashboardCounts(userName: string): Promise<SapCallResu
     method,
     headers,
     query: (ep.request_query ?? {}) as Record<string, string>,
-    body: JSON.stringify(buildDashboardCountsPayload(userName)),
+    body: JSON.stringify(buildDashboardCountsPayload(userName, isAdmin)),
     username: username || undefined,
     password,
     maxBytes: 200_000,

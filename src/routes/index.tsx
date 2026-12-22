@@ -51,7 +51,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { user, loading, canAccess, accessError, retryAccess } = useAuth();
+  const { user, loading, canAccess, accessError, retryAccess, activeRole } = useAuth();
   const nav = useNavigate();
   const [mine, setMine] = useState<NfaRow[]>([]);
   const [pending, setPending] = useState<{ nfa: NfaRow; ap: ApproverRow }[]>([]);
@@ -91,7 +91,7 @@ function Index() {
       .then((r) => { if (!cancelled) { setSapCounts(r.counts); setCountsError(r.error); } })
       .catch((e) => { if (!cancelled) setCountsError(e instanceof Error ? e.message : "Could not load dashboard counts."); });
     return () => { cancelled = true; };
-  }, [user, dashboardAllowed, fetchCounts, countsAttempt]);
+  }, [user, dashboardAllowed, fetchCounts, countsAttempt, activeRole]);
 
   useScreenEntryEffect("/", () => {
     if (!user || !dashboardAllowed) return;
