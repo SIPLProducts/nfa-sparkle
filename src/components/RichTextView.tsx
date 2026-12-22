@@ -16,9 +16,10 @@ export function RichTextView({ html, className }: { html: string; className?: st
         ALLOWED_TAGS,
         ALLOWED_ATTR: [
           "href", "target", "rel", "style", "class", "src", "alt", "title", "width", "height",
-          "colspan", "rowspan", "colwidth", "span", "align", "valign", "bgcolor",
+          "colspan", "rowspan", "colwidth", "span", "align", "valign", "bgcolor", "start", "type", "value",
         ],
         ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:|data:image\/(?:png|jpeg|jpg|gif|webp);base64,|#|\/)/i,
+        ADD_URI_SAFE_ATTR: ["start", "type", "value"],
       }),
     [html],
   );

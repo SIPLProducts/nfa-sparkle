@@ -137,3 +137,8 @@
 
 - [x] Omit User ID for the server-verified active Admin role; preserve other roles, permissions, and SAP transport.
 - [x] Verify role-switch refresh, focused regressions, and build results — 43 regression tests and four controlled Chromium checks passed; build OK, independent review clean. Live company SAP verification requires deploying the updated web release.
+
+# Word paste formatting in Detailed Description
+
+- [x] Preserve Word paragraph formatting and semantic lists through paste, editing and reopening.
+- [x] Verify focused regressions, shared editor/browser rendering and project checks without live SAP writes — 475 tests passed; ten controlled desktop/current-size Chromium checks verified paste, undo/redo, reopening, alignment toolbar and saved read-only display. Build OK.

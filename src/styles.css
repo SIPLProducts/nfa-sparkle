@@ -205,6 +205,11 @@
   line-height: 1.65;
   word-break: break-word;
 }
+.rich-content p, .rich-content h1, .rich-content h2, .rich-content h3, .rich-content h4 {
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.rich-content p:empty::before { content: "\00a0"; }
 .rich-content p { margin: 0 0 0.6em; }
 .rich-content p:last-child { margin-bottom: 0; }
 .rich-content h1 { font-size: 1.5rem; font-weight: 700; margin: 0.8em 0 0.4em; }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
-import { TextStyle, FontSize } from "@tiptap/extension-text-style";
+import { TextStyle, FontSize, Color, BackgroundColor } from "@tiptap/extension-text-style";
 import { TableKit } from "@tiptap/extension-table";
 import { ResizableImage, fileToScaledDataUrl } from "@/components/rich-text/ResizableImage";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { cleanPastedHtml } from "@/lib/paste-html";
+import { WordFormatting } from "@/components/rich-text/WordFormatting";
 
 const FONT_SIZES = ["12px", "14px", "16px", "18px", "20px", "24px", "30px"];
 
@@ -63,21 +64,41 @@ export function RichTextEditor({ value, onChange, placeholder, className, minHei
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       TextStyle,
       FontSize,
+      Color,
+      BackgroundColor,
+      WordFormatting,
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TableKit.configure({ table: { resizable: true, allowTableNodeSelection: true } }),
       ResizableImage,
     ],
     content: toEditorHtml(value),
+    parseOptions: { preserveWhitespace: "full" },
     editorProps: {
       attributes: {
         class: "rich-content focus:outline-none px-3 py-2",
         style: `min-height:${minHeight}`,
         "data-placeholder": placeholder ?? "",
+        role: "textbox",
+        "aria-label": "Detailed Description",
+        "aria-multiline": "true",
       },
       transformPastedHTML: (html) => cleanPastedHtml(html),
-      handlePaste: (view, event) => {
+      handlePaste: (view, event, slice) => {
         const files = Array.from(event.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
-        if (!files.length) return false;
+        if (!files.length) {
+          const { $from, empty } = view.state.selection;
+          // Default open-slice pasting merges the first Word paragraph into the
+          // empty target and discards its alignment/spacing. Replace only a blank
+          // top-level paragraph; ordinary in-text and list pasting stay unchanged.
+          if (event.clipboardData?.getData("text/html") && empty && $from.depth === 1 &&
+              $from.parent.type.name === "paragraph" && $from.parent.content.size === 0 &&
+              slice.content.firstChild?.isBlock) {
+            view.dispatch(view.state.tr.replaceWith($from.before(), $from.after(), slice.content)
+              .scrollIntoView().setMeta("paste", true).setMeta("uiEvent", "paste"));
+            return true;
+          }
+          return false;
+        }
         event.preventDefault();
         void insertImageFiles(files);
         return true;
@@ -105,7 +126,7 @@ export function RichTextEditor({ value, onChange, placeholder, className, minHei
   useEffect(() => {
     if (!editor) return;
     const incoming = toEditorHtml(value);
-    if (incoming !== editor.getHTML()) editor.commands.setContent(incoming, { emitUpdate: false });
+    if (incoming !== editor.getHTML()) editor.commands.setContent(incoming, { emitUpdate: false, parseOptions: { preserveWhitespace: "full" } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, editor]);
 
