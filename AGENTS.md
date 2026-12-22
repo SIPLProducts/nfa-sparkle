@@ -41,4 +41,4 @@
 - Approval email links use the request portal host (same-host proxy headers only), with a server-only `PORTAL_PUBLIC_URL` override for Host-rewriting deployments; caller Origin never establishes an official email destination.
 
 - Workflow email logos use bounded server-prepared CID PNG attachments through direct SMTP and all middleware copies; relay attachments accept encoded image content only to prevent filesystem or remote-URL reads.
-- API loading uses one browser-only root boundary and a scoped request tracker with independent pending entries, so concurrent requests preserve response semantics and share a layout-neutral blocking overlay.
+- The root does not mount the global API-loading boundary; preserve existing screen-level loading states and native request handling because the owner removed the blocking overlay.

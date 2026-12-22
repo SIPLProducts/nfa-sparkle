@@ -17,7 +17,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "../lib/auth-context";
 import { InstallPrompt } from "../components/InstallPrompt";
-import { ApiLoadingBoundary } from "../components/ApiLoadingBoundary";
 
 function NotFoundComponent() {
   return (
@@ -143,13 +142,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ApiLoadingBoundary>
       <AuthProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <InstallPrompt />
       </AuthProvider>
-      </ApiLoadingBoundary>
     </QueryClientProvider>
   );
 }

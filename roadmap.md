@@ -158,3 +158,8 @@
 - [x] Verify Option 1 regression coverage and compilation — all 499 tests passed, including final PDF render-input checks, existing SAP Time/Date preservation, acting-level selection and unchanged Reject/date-only behavior; build OK.
 - [ ] Run controlled Chromium PDF rendering — blocked because the preinstalled Chromium executable is missing; no browser was installed.
 - [ ] Verify a newly final-approved record and reopened SAP Preview in the company environment — requires deployment and an authorized company session; existing PDFs are not repaired and submission time is not SAP commit time.
+
+# Remove only the global API spinner
+
+- [x] Disconnect the global spinner boundary without changing the latest Final Approval Time update or other functionality.
+- [x] Verify compilation, 18 approval Time regression tests, and controlled Chromium checks: no spinner during/after an API request, inputs remain usable, response preserved.
