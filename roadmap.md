@@ -147,3 +147,10 @@
 
 - [x] Omit Reports User ID end to end for verified active Admin while preserving other roles and filters.
 - [x] Verify role and payload regressions, controlled Reports browser execution and build checks — 489 tests and five controlled Chromium checks passed; build OK, independent review found no high-severity defects. Live company SAP verification requires web deployment; no middleware change.
+
+# Final Approval Time investigation
+
+- [x] Trace Final Approval payload, PDF generation, Time parsing and active SAP endpoint templates. The PDF is prepared before the action, with date-only stamping; the supplied post-approval response already contains TIME2.
+- [x] Verify final-PDF regression coverage preserving both SAP Times and existing Dates — 22 focused checks and all 490 tests passed; build OK. No approval or Preview behavior was changed.
+- [ ] Confirm the SAP APPROVAL handler's committed Time/document sequence and supported PDF replacement contract — awaiting SAP code or documentation. The configured Upload Document operation does not document replacement semantics; do not repeat approval or guess a Time field.
+- [ ] Implement the confirmed correction and verify a safe live Final Approval record and reopened SAP Preview — awaiting the SAP contract and an authorized company session. Current account-session lookup found no matching portal account; no test user or live approval was created.

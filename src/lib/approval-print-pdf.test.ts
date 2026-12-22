@@ -14,6 +14,35 @@ import { createApprovalPrintFormPdf } from "./approval-print-pdf";
 describe("new approval PDF time presentation", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
+  it("keeps both SAP times and dates in the final PDF when the committed flow provides them", async () => {
+    vi.stubGlobal("document", { createElement: () => ({ className: "", remove: vi.fn() }), body: { append: vi.fn() } });
+    vi.stubGlobal("requestAnimationFrame", (callback: () => void) => callback());
+    const { parseSapApprovalFlow } = await import("./sap-approval-flow");
+    const approvers = parseSapApprovalFlow({
+      USERID1: "1001", APPR1: "akash A", DESIG1: "Senior Deputy Manager",
+      DATE1: "20261222", TIME1: "11:54:04",
+      USERID2: "1006", APPR2: "thiru sharvi", DESIG2: "Senior Deputy Manager",
+      DATE2: "20261222", TIME2: "11:58:33",
+    });
+    mocks.flow.mockResolvedValue({ functionName: "IT", approvers });
+    mocks.pdf.mockResolvedValue({ base64: "PDF", filename: "ENFA-100301.pdf", bytes: new Uint8Array(3) });
+    await createApprovalPrintFormPdf({
+      nfaNo: "100301", token: "controlled-token", documentStatus: "approved",
+      document: { companyCode: "", companyName: "Company", plantLabel: "9000", date: "20261222", initiator: "", nfaType: "", functionName: "IT", subject: "Test", scope: "", budget: "", timeline: "", description: "", approvers: [
+        { ...approvers[0], actedTime: "" }, { ...approvers[1], actedTime: "" },
+      ] },
+      approvalFlow: { plant: "9000", nfaType: "", functionName: "IT" },
+      comments: [], approvalComment: "approved by thiru", approverName: "thiru sharvi", approverId: "1006", actingLevel: 2,
+    });
+    const rendered = mocks.render.mock.calls[0]?.[0] as ReactElement<EnfaDocumentProps>;
+    expect(rendered.props.date).toBe("20261222");
+    expect(rendered.props.approvers).toEqual(approvers);
+    const html = renderToStaticMarkup(rendered);
+    expect(html.match(/11:54:04/g)).toHaveLength(1);
+    expect(html.match(/11:58:33/g)).toHaveLength(1);
+    expect(html).toContain("approved by thiru");
+  });
+
   it("hides User ID, includes each available API time, and never fabricates a final time", async () => {
     vi.stubGlobal("document", { createElement: () => ({ className: "", remove: vi.fn() }), body: { append: vi.fn() } });
     vi.stubGlobal("requestAnimationFrame", (callback: () => void) => callback());
