@@ -127,3 +127,8 @@
 
 - [x] Keep exact-reference selection on Approvals and Edit NFA without automatically opening Preview; manual Preview and email destinations unchanged.
 - [x] Verify 41 regression tests and eight controlled Chromium checks for main-screen selection, manual Preview, normal navigation, unavailable references, and sign-in return; build OK. Company email/SAP verification awaits deployment; no live workflow action was sent.
+
+# Shared API loading overlay
+
+- [x] Add centered, layout-preserving request tracking across portal APIs and Lovable Cloud calls.
+- [x] Verify concurrent completion, failures, body reading, cancellation, interaction blocking, and browser behavior with controlled requests; real company workflow verification awaits web deployment.
