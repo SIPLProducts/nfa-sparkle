@@ -36,3 +36,27 @@ describe("final approver date lookup", () => {
     expect(stampActingApproverDate(chain, 1, "1001", new Date(2027, 0, 1))[0].actedDate).toBe("2026-11-11");
   });
 });
+
+describe("final PDF submission time", () => {
+  const now = new Date(2026, 11, 22, 9, 4, 7);
+  it("fills only the acting box, using the same local clock as the Date", () => {
+    const out = stampActingApproverDate(chain, 2, "00009002", now, true);
+    expect(out[1]).toMatchObject({ actedDate: "2026-12-22", actedTime: "09:04:07" });
+    expect(out[0]).toBe(chain[0]);
+    expect(chain[1]).not.toHaveProperty("actedTime");
+  });
+  it("retains existing SAP Date and Time", () => {
+    const saved = [{ ...chain[1], actedDate: "2026-12-21", actedTime: "11:58:33" }];
+    expect(stampActingApproverDate(saved, 2, "9002", now, true)).toBe(saved);
+  });
+  it.each(["", "000000", "00:00:00"])("fills missing Time %s without replacing an existing Date", (actedTime) => {
+    const saved = [{ ...chain[1], actedDate: "20261221", actedTime }];
+    expect(stampActingApproverDate(saved, 2, "9002", now, true)[0]).toMatchObject({ actedDate: "20261221", actedTime: "09:04:07" });
+  });
+  it("keeps date-only callers unchanged", () => {
+    expect(stampActingApproverDate(chain, 2, "9002", now)[1]).not.toHaveProperty("actedTime");
+  });
+  it("does not stamp an absent acting box", () => {
+    expect(stampActingApproverDate([chain[0]], 9, "missing", now, true)).toEqual([chain[0]]);
+  });
+});

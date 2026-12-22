@@ -1,5 +1,19 @@
 # Final Approval Time investigation
 
+## Owner-selected Option 1
+
+For newly generated Final Approval PDFs only, fill a missing acting-level Time
+with local PDF submission time (`HH:MM:SS`) from the same clock used by the
+existing Date stamp. Preserve any nonzero SAP Time, every existing Date, and
+all other approval levels. Reject PDFs and live web Preview mapping remain unchanged.
+The existing `approve.file` carries the PDF; no API Time input, replacement
+operation, second approval, or additional notification is introduced.
+
+This is the PDF's submission time, not SAP's authoritative committed Time.
+It can differ due to client clock/timezone, PDF rendering and request latency.
+It does not alter SAP TIME fields or repair PDFs already stored. Exact agreement
+with SAP's committed Time still requires the SAP contract described below.
+
 ## Evidence
 
 The supplied NFA 100301 screenshots show `TIME1: "11:54:04"` and
@@ -13,9 +27,9 @@ APPROVAL handler implementation or a writable request contract. It further
 supports investigating the saved PDF lifecycle instead of adding guessed Time
 inputs or changing Date handling.
 
-The portal builds the final PDF before submitting the approval. Its PDF generator
-reads and merges the existing approval flow, then stamps a missing acting Date.
-It deliberately does not invent a missing acting Time. The action sends that
+Before Option 1, the portal built the final PDF before submitting the approval.
+Its PDF generator read and merged the existing approval flow, then stamped a
+missing acting Date without filling a missing acting Time. The action sends that
 already-generated PDF as `approve.file` with its configured `file_path`.
 Both shared parsers already recognize the corresponding TIME1–TIME15 fields.
 
@@ -39,7 +53,8 @@ Inspect the APPROVAL handler and Preview implementation to establish:
 
 ## Safe correction and verification
 
-Use SAP's committed Time, not a browser-clock guess. Keep Date handling unchanged.
+For an exact committed-Time correction, use SAP's committed Time, not submission
+time. Keep Date handling unchanged. The selected Option 1 above is a PDF-only fallback.
 Never resubmit approval to repair an attachment, and do not force the web Preview
 to conceal a stale SAP PDF. Any post-approval document correction must distinguish
 its failure from approval failure and must not duplicate notifications.

@@ -12,7 +12,7 @@ vi.mock("./sap-approval-flow", async (original) => ({
 import { createApprovalPrintFormPdf } from "./approval-print-pdf";
 
 describe("new approval PDF time presentation", () => {
-  afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
   it("keeps both SAP times and dates in the final PDF when the committed flow provides them", async () => {
     vi.stubGlobal("document", { createElement: () => ({ className: "", remove: vi.fn() }), body: { append: vi.fn() } });
@@ -43,7 +43,9 @@ describe("new approval PDF time presentation", () => {
     expect(html).toContain("approved by thiru");
   });
 
-  it("hides User ID, includes each available API time, and never fabricates a final time", async () => {
+  it.each(["approved", "rejected", "draft"])("preserves API times and fills only final PDF submission time for %s", async (documentStatus) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 22, 11, 58, 30));
     vi.stubGlobal("document", { createElement: () => ({ className: "", remove: vi.fn() }), body: { append: vi.fn() } });
     vi.stubGlobal("requestAnimationFrame", (callback: () => void) => callback());
     mocks.flow.mockResolvedValue({ functionName: "IT", approvers: [
@@ -52,19 +54,22 @@ describe("new approval PDF time presentation", () => {
     ] });
     mocks.pdf.mockResolvedValue({ base64: "PDF", filename: "ENFA-100293.pdf", bytes: new Uint8Array(3) });
     const result = await createApprovalPrintFormPdf({
-      nfaNo: "100293", token: "controlled-token", documentStatus: "approved",
+      nfaNo: "100293", token: "controlled-token", documentStatus,
       document: { companyCode: "", companyName: "Company", plantLabel: "9000", date: "", initiator: "", nfaType: "IT ITEMS", functionName: "IT", subject: "Test", scope: "", budget: "", timeline: "", description: "", approvers: [] },
       approvalFlow: { plant: "9000", nfaType: "IT ITEMS", functionName: "IT" },
       comments: [], approvalComment: "", approverName: "neethu s", approverId: "1006", actingLevel: 2,
     });
     const rendered = mocks.render.mock.calls[0]?.[0] as ReactElement<EnfaDocumentProps>;
     expect(rendered.props.approvalPreview).toBe(true);
-    expect(rendered.props.approvers?.map((a) => [a.userId, a.actedTime])).toEqual([["1001", "11:58:17"], ["1006", ""]]);
+    expect(rendered.props.approvers?.map((a) => [a.userId, a.actedTime])).toEqual([["1001", "11:58:17"], ["1006", documentStatus === "approved" ? "11:58:30" : ""]]);
+    expect(rendered.props.approvers?.[1]?.actedDate).toBe("2026-12-22");
     const html = renderToStaticMarkup(rendered);
     expect(html).not.toContain("User id:");
     expect(html.match(/Time:/g)).toHaveLength(2);
     expect(html.match(/11:58:17/g)).toHaveLength(1);
+    if (documentStatus === "approved") expect(html.match(/11:58:30/g)).toHaveLength(1);
+    else expect(html).not.toContain("11:58:30");
     expect(result).toEqual({ base64: "PDF", filename: "ENFA-100293.pdf", byteLength: 3 });
-    expect(mocks.pdf).toHaveBeenCalledWith(expect.anything(), { nfaNo: "100293", documentStatus: "approved" });
+    expect(mocks.pdf).toHaveBeenCalledWith(expect.anything(), { nfaNo: "100293", documentStatus });
   });
 });

@@ -6,6 +6,7 @@ import { fetchResolvedSapApprovalFlow, mergeApprovalFlow } from "@/lib/sap-appro
 import { pairPrintCommentsWithApprovers } from "@/lib/print-comment-history";
 import { createPrintFormPdf } from "@/lib/print-form-pdf";
 import { normalizeSapId, stampActingApproverDate } from "@/lib/print-comment-history";
+import { printFormStatusLabel } from "@/lib/print-form-status";
 
 async function loadCompanyLogo(companyCode: string, token: string): Promise<string | undefined> {
   if (!companyCode.trim() || !token) return undefined;
@@ -51,6 +52,8 @@ export async function createApprovalPrintFormPdf(input: {
     mergeApprovalFlow(input.document.approvers, flow.approvers, false),
     input.actingLevel,
     input.approverId,
+    new Date(),
+    printFormStatusLabel(input.documentStatus) === "APPROVED",
   );
   const actingId = input.approverId?.trim() ?? "";
   const actingName = actingId

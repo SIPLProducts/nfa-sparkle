@@ -197,12 +197,13 @@ export function normalizeSapId(value?: string): string {
   const v = String(value ?? "").trim().toLowerCase();
   return v.replace(/^0+(?=.)/, "");
 }
-/** Fills today's date (YYYY-MM-DD) on the level being actioned when SAP has not dated it yet. */
+/** Fills a missing acting Date; final PDFs may also fill missing Time from the same local clock. */
 export function stampActingApproverDate(
   approvers: EnfaDocumentApprover[],
   actingLevel: number | undefined,
   approverId?: string,
   today: Date = new Date(),
+  stampSubmissionTime = false,
 ): EnfaDocumentApprover[] {
   const id = normalizeSapId(approverId);
   const hasDate = (a?: EnfaDocumentApprover) => (a?.actedDate?.replace(/[0.\-\/\s]/g, "") ?? "") !== "";
@@ -218,8 +219,16 @@ export function stampActingApproverDate(
   if (index < 0) return approvers;
   const current = approvers[index];
   const existing = current?.actedDate?.replace(/[0.\-\/\s]/g, "") ?? "";
-  if (!current || existing) return approvers;
+  if (!current) return approvers;
+  const hasTime = !!current.actedTime?.trim() && !/^[0:\s]+$/.test(current.actedTime);
+  const fillTime = stampSubmissionTime && !hasTime;
+  if (existing && !fillTime) return approvers;
   const pad = (n: number) => String(n).padStart(2, "0");
   const date = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-  return approvers.map((a, i) => (i === index ? { ...a, actedDate: date } : a));
+  const time = `${pad(today.getHours())}:${pad(today.getMinutes())}:${pad(today.getSeconds())}`;
+  return approvers.map((a, i) => (i === index ? {
+    ...a,
+    ...(!existing ? { actedDate: date } : {}),
+    ...(fillTime ? { actedTime: time } : {}),
+  } : a));
 }
