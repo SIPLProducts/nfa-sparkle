@@ -14,6 +14,7 @@ import { PrintFormDialog } from "@/components/document/PrintFormDialog";
 import type { EnfaDocumentComment } from "@/components/document/EnfaDocument";
 import { loadApprovalPrintContext, loadPrintComments } from "@/lib/print-form-data";
 import { wrapReportPayload } from "@/lib/sap-api-constants";
+import { ACTIVE_ROLE_HEADER } from "@/lib/active-role";
 import {
   parseApprovalPrintDetail,
   resolveApprovalPrintDocument,
@@ -146,7 +147,7 @@ function ApprovalsInbox() {
   const [commentAction, setCommentAction] = useState<ApprovalAction | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const { hasRole } = useAuth();
+  const { hasRole, activeRole } = useAuth();
   const rejectLabel = hasRole("initiator") ? "Cancel" : "Reject";
 
   const load = useCallback(async (opts?: { background?: boolean; signal?: AbortSignal }) => {
@@ -333,7 +334,7 @@ function ApprovalsInbox() {
           };
           const reportDetails = () => fetch("/api/public/enfa-report", {
             method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(activeRole ? { [ACTIVE_ROLE_HEADER]: activeRole } : {}) },
             body: JSON.stringify(wrapReportPayload(reportPayload, userName)),
           }).then(async (response) => response.ok
             ? normaliseRows(await response.json()).find((row) => val(row, "REFFLD") === selectedEnfaNo) ?? null

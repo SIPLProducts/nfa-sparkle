@@ -419,7 +419,7 @@ export function buildReportPayload(input: unknown): Record<string, string> {
 }
 
 /** Calls the registered eNFA Report SAP endpoint and returns SAP's raw result. */
-export async function callEnfaReport(payload: Record<string, string>): Promise<SapCallResult> {
+export async function callEnfaReport(payload: Record<string, string>, omitUserId = false): Promise<SapCallResult> {
   const db = await admin();
   const { data: ep } = await db
     .from("sap_endpoint")
@@ -452,6 +452,7 @@ export async function callEnfaReport(payload: Record<string, string>): Promise<S
     (await getSecret("sap_password")) ??
     "";
 
+  const { buildSapReportBody } = await import("./report-role.server");
   return callSap({
     system: sys,
     path: ep.path_or_url ?? "",
@@ -459,7 +460,7 @@ export async function callEnfaReport(payload: Record<string, string>): Promise<S
     headers,
     query: (ep.request_query ?? {}) as Record<string, string>,
     body: JSON.stringify(
-      wrapReportPayload(payload, (payload["user_name"] || username || "").toUpperCase()),
+      buildSapReportBody(payload, username, omitUserId),
     ),
     username: username || undefined,
     password,

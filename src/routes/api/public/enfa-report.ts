@@ -52,7 +52,15 @@ export const Route = createFileRoute("/api/public/enfa-report")({
         }
 
         const payload = buildReportPayload(input);
-        const result = await callEnfaReport(payload);
+        const { reportOmitsUserId } = await import("@/lib/report-role.server");
+        const { ACTIVE_ROLE_HEADER } = await import("@/lib/active-role");
+        let omitUserId: boolean;
+        try {
+          omitUserId = await reportOmitsUserId(supabase, claimsData.claims.sub, request.headers.get(ACTIVE_ROLE_HEADER));
+        } catch {
+          return Response.json({ error: "Unable to verify Reports role." }, { status: 403 });
+        }
+        const result = await callEnfaReport(payload, omitUserId);
 
         const headers: Record<string, string> = {
           "content-type": "application/json",

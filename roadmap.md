@@ -142,3 +142,8 @@
 
 - [x] Preserve Word paragraph formatting and semantic lists through paste, editing and reopening.
 - [x] Verify focused regressions, shared editor/browser rendering and project checks without live SAP writes — 475 tests passed; ten controlled desktop/current-size Chromium checks verified paste, undo/redo, reopening, alignment toolbar and saved read-only display. Build OK.
+
+# Admin Reports API payload
+
+- [x] Omit Reports User ID end to end for verified active Admin while preserving other roles and filters.
+- [x] Verify role and payload regressions, controlled Reports browser execution and build checks — 489 tests and five controlled Chromium checks passed; build OK, independent review found no high-severity defects. Live company SAP verification requires web deployment; no middleware change.

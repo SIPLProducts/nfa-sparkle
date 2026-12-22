@@ -6,6 +6,7 @@ import { parseApprovalPrintDetail, resolveApprovalPrintDocument, type PrintDataS
 import { fetchResolvedSapApprovalFlow, restrictToFlow } from "@/lib/sap-approval-flow";
 import { mergeCompletePrintComments } from "@/lib/print-comment-history";
 import type { EnfaDocumentApprover } from "@/components/document/EnfaDocument";
+import { ACTIVE_ROLE_HEADER, readStoredActiveRole } from "@/lib/active-role";
 
 /** Replaces blank or ID-only approver names with the portal name for that User ID. */
 export function applyApproverNames(approvers: EnfaDocumentApprover[], names: Record<string, string>): EnfaDocumentApprover[] {
@@ -108,10 +109,11 @@ export async function prepareWebPrintForm(
     usrid_from: "", usrid_to: "", r_proc: "", r_comp: "",
     r_reje: "", r_init: "", r_clar: "",
   }, userName);
+  const activeRole = readStoredActiveRole();
   const [editDetail, ownSelectDetail, reportRow, draftResult, comments, saved] = await Promise.all([
     requestDetail("/api/public/enfa-detail"),
     requestDetail("/api/public/enfa-select"),
-    fetch("/api/public/enfa-report", { method: "POST", headers, body: JSON.stringify(reportBody), signal })
+    fetch("/api/public/enfa-report", { method: "POST", headers: { ...headers, ...(activeRole ? { [ACTIVE_ROLE_HEADER]: activeRole } : {}) }, body: JSON.stringify(reportBody), signal })
       .then(async (response) => response.ok ? recordReportRow(await response.json(), enfaNumber) : null)
       .catch(() => null),
     supabase.from("sap_record_draft").select("subject, scope_impact, budget_impact, timeline_days, detailed_description")

@@ -22,6 +22,8 @@ import { useInfiniteVisible } from "@/hooks/use-infinite-visible";
 import { RecordAttachmentsDialog, uploadToSap } from "@/components/report/RecordAttachmentsDialog";
 import { RecordEditDialog } from "@/components/report/RecordEditDialog";
 import { RecordPreviewDialog } from "@/components/report/RecordPreviewDialog";
+import { useAuth } from "@/lib/auth-context";
+import { ACTIVE_ROLE_HEADER } from "@/lib/active-role";
 
 export const Route = createFileRoute("/_authed/report")({
   head: () => ({
@@ -209,6 +211,7 @@ function normaliseRows(value: unknown): SapReportRow[] {
 }
 
 function Report() {
+  const { activeRole } = useAuth();
   const [f, setF] = useState<SapReportFilters>(EMPTY);
   // Plant options come from SAP "F4 In Reports Plant Field".
   const fetchReportPlants = useServerFn(getReportPlants);
@@ -333,12 +336,13 @@ function Report() {
       const token = sessionData.session?.access_token ?? "";
       // user_name is the logged-in user's User ID (profiles.username), so the
       // payload in DevTools → Network is exactly what SAP receives.
-      const sapUser = await resolveSapUser(sessionData.session?.user?.id ?? "");
+      const sapUser = activeRole === "custom_admin" ? undefined : await resolveSapUser(sessionData.session?.user?.id ?? "");
 
       const res = await fetch("/api/public/enfa-report", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          ...(activeRole ? { [ACTIVE_ROLE_HEADER]: activeRole } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify(wrapReportPayload(payload, sapUser)),
