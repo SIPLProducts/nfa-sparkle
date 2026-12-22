@@ -7,6 +7,12 @@ The supplied NFA 100301 screenshots show `TIME1: "11:54:04"` and
 while the saved Preview PDF displays only the first Time. Therefore the evidence
 does not support claiming that SAP failed to persist TIME2.
 
+The subsequent full record supplied by the user also includes `USERID2: "9001"`,
+`DATE2: "2026-12-22"` and `TIME2: "11:58:33"`. This is response data, not the
+APPROVAL handler implementation or a writable request contract. It further
+supports investigating the saved PDF lifecycle instead of adding guessed Time
+inputs or changing Date handling.
+
 The portal builds the final PDF before submitting the approval. Its PDF generator
 reads and merges the existing approval flow, then stamps a missing acting Date.
 It deliberately does not invent a missing acting Time. The action sends that
