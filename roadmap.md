@@ -122,3 +122,8 @@
 - [x] Add identifiable relay capability, attachment acknowledgements and separate preparation/forwarding diagnostics without duplicate resending.
 - [x] Run regression, MIME and project checks — 126 tests, four decoded-logo desktop/phone layouts, middleware syntax and build checks passed; independent review clean.
 - [ ] Activate updated middleware on the company server and verify a newly received email — requires company deployment access and an authorized test inbox. The running tunnel currently does not advertise inline-image capability.
+
+# Email links open the main application screen
+
+- [x] Keep exact-reference selection on Approvals and Edit NFA without automatically opening Preview; manual Preview and email destinations unchanged.
+- [x] Verify 41 regression tests and eight controlled Chromium checks for main-screen selection, manual Preview, normal navigation, unavailable references, and sign-in return; build OK. Company email/SAP verification awaits deployment; no live workflow action was sent.

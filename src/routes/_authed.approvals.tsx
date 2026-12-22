@@ -248,7 +248,6 @@ function ApprovalsInbox() {
   useEmailApplication(enfa, !loading && !error && fetchedAt > 0, rows, (row) => val(row, "REFFLD"), (row, number) => {
     setQ(number);
     setSelected(row);
-    setPreviewOpen(true);
   });
 
   const selectedRow = selected;
