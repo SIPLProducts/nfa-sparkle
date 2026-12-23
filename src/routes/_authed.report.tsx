@@ -13,7 +13,7 @@ import { FUNCTIONS, nfaTypeDisplayLabel, parseEnfaTypeF4 } from "@/lib/sap/maste
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PageHeader } from "@/components/PageHeader";
 import { toast } from "@/lib/swal";
@@ -24,6 +24,12 @@ import { RecordEditDialog } from "@/components/report/RecordEditDialog";
 import { RecordPreviewDialog } from "@/components/report/RecordPreviewDialog";
 import { useAuth } from "@/lib/auth-context";
 import { ACTIVE_ROLE_HEADER } from "@/lib/active-role";
+import {
+  REPORT_STATUS_OPTIONS,
+  selectReportStatus,
+  selectedReportStatus,
+  type ReportStatusKey,
+} from "@/lib/report-status";
 
 export const Route = createFileRoute("/_authed/report")({
   head: () => ({
@@ -319,7 +325,6 @@ function Report() {
   const set = (k: keyof SapReportFilters) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const setPair = (a: keyof SapReportFilters, b: keyof SapReportFilters) => (v: string) =>
     setF((p) => ({ ...p, [a]: v, [b]: v }));
-  const flag = (k: "r_proc" | "r_comp" | "r_reje" | "r_init" | "r_clar") => (v: boolean) => setF((p) => ({ ...p, [k]: v ? "X" : "" }));
 
   async function run(background = false, signal?: AbortSignal, filters: SapReportFilters = f) {
     setBusy(true);
@@ -510,11 +515,19 @@ function Report() {
         <div className="mt-4 flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Status:</span>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.r_proc === "X"} onCheckedChange={(v) => flag("r_proc")(!!v)} /> In Process</label>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.r_comp === "X"} onCheckedChange={(v) => flag("r_comp")(!!v)} /> Completed</label>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.r_reje === "X"} onCheckedChange={(v) => flag("r_reje")(!!v)} /> Rejected</label>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.r_init === "X"} onCheckedChange={(v) => flag("r_init")(!!v)} /> Back to Initiator</label>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={f.r_clar === "X"} onCheckedChange={(v) => flag("r_clar")(!!v)} /> Requested Clarification</label>
+            <RadioGroup
+              aria-label="Report status"
+              value={selectedReportStatus(f)}
+              onValueChange={(value) => setF((current) => selectReportStatus(current, value as ReportStatusKey))}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2"
+            >
+              {REPORT_STATUS_OPTIONS.map(({ key, label }) => (
+                <label key={key} htmlFor={`report-status-${key}`} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <RadioGroupItem id={`report-status-${key}`} value={key} />
+                  {label}
+                </label>
+              ))}
+            </RadioGroup>
           </div>
           <div className="flex gap-2 sm:ml-auto">
             <Button variant="outline" size="sm" className="flex-1 gap-1.5 sm:flex-none" onClick={() => setF(EMPTY)}>

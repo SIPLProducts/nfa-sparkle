@@ -179,3 +179,8 @@
 
 - [x] Replace the HTML review sentence with the requested plain text; leave the existing Open Application button and all workflow logic unchanged.
 - [x] Verify rendered email wording, button preservation and compilation — all 510 tests passed and build OK; no live email or SAP action was sent.
+
+# Report status radio buttons
+
+- [ ] Convert only the five Report Status checkboxes to single-select radio buttons while preserving their SAP filter fields and every other filter.
+- [ ] Verify single selection, Reset, unchanged request payloads, regression tests and compilation; no live SAP workflow action is needed.
