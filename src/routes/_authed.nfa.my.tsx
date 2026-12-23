@@ -342,7 +342,7 @@ function MyNfas() {
               <tr>
                 <Th> </Th>
                 <Th>ENFA Number</Th><Th>Status</Th><Th>Plant</Th><Th>NFA Type</Th><Th>Subject</Th><Th>Created</Th>
-                {LEVELS.map((l) => (<Th key={`s${l}`} className="min-w-[140px] !px-5 text-left">{`L${l}`}</Th>))}
+                {LEVELS.map((l) => (<Th key={`s${l}`} className="min-w-[90px] text-left">{`L${l}`}</Th>))}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -383,7 +383,7 @@ function MyNfas() {
                       const who = val(r, `APPR${l}`);
                       const st = val(r, `STAT${l}`);
                       return (
-                        <Td key={`s${l}`} className="min-w-[140px] !px-5 text-left align-top">
+                        <Td key={`s${l}`} className="min-w-[90px] text-left align-top">
                           {who || st ? (
                             <div className="flex flex-col items-start gap-1.5">
                               <span className="text-xs">{who || "—"}</span>

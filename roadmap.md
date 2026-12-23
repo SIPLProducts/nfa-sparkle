@@ -188,6 +188,6 @@
 
 # Edit NFA level spacing
 
-- [x] Increase L1–L15 column widths and matching header/cell spacing; align names and statuses while retaining table scrolling and phone cards.
+- [x] Refine L1–L15 to compact 90px minimum widths and original 12px horizontal cell spacing; keep matching header/value alignment, Created and other fields unchanged, and retain table scrolling and phone cards.
 - [x] Verify compilation and regressions — build OK and all 516 tests passed; only level presentation changed.
 - [ ] Verify the signed-in layout at desktop and narrower widths — the owner's account is unavailable; no test account was created.
