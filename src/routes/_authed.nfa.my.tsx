@@ -342,7 +342,7 @@ function MyNfas() {
               <tr>
                 <Th> </Th>
                 <Th>ENFA Number</Th><Th>Status</Th><Th>Plant</Th><Th>NFA Type</Th><Th>Subject</Th><Th>Created</Th>
-                {LEVELS.map((l) => (<Th key={`s${l}`}>{`L${l}`}</Th>))}
+                {LEVELS.map((l) => (<Th key={`s${l}`} className="min-w-[140px] !px-5 text-left">{`L${l}`}</Th>))}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -383,10 +383,10 @@ function MyNfas() {
                       const who = val(r, `APPR${l}`);
                       const st = val(r, `STAT${l}`);
                       return (
-                        <Td key={`s${l}`}>
+                        <Td key={`s${l}`} className="min-w-[140px] !px-5 text-left align-top">
                           {who || st ? (
-                            <div className="flex flex-col gap-0.5">
-                              <span className="truncate text-xs">{who || "—"}</span>
+                            <div className="flex flex-col items-start gap-1.5">
+                              <span className="text-xs">{who || "—"}</span>
                               {st ? <span className={"inline-flex w-fit items-center rounded-full px-1.5 py-px text-[10px] font-medium " + statusTone(st)}>{st}</span> : null}
                             </div>
                           ) : <span className="text-muted-foreground/50">—</span>}
@@ -413,8 +413,8 @@ function MyNfas() {
   );
 }
 
-function Th({ children }: { children?: React.ReactNode }) {
-  return <th className="px-3 py-2.5 whitespace-nowrap font-medium">{children}</th>;
+function Th({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
+  return <th className={"px-3 py-2.5 whitespace-nowrap font-medium " + className}>{children}</th>;
 }
 function Td({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
   return <td className={"px-3 py-2.5 whitespace-nowrap " + className}>{children}</td>;

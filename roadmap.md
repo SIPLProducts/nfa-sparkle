@@ -185,3 +185,9 @@
 - [x] Convert only the five Report Status checkboxes to single-select radio buttons while preserving their SAP filter fields and every other filter.
 - [x] Verify single-selection mappings, unchanged filters and report payloads, regression tests and compilation — 20 focused tests and all 516 tests passed; build OK. No live SAP workflow action was sent.
 - [ ] Verify the signed-in Report screen visually, including radio switching and Reset — the owner's account was unavailable and temporary test-user creation was declined.
+
+# Edit NFA level spacing
+
+- [x] Increase L1–L15 column widths and matching header/cell spacing; align names and statuses while retaining table scrolling and phone cards.
+- [x] Verify compilation and regressions — build OK and all 516 tests passed; only level presentation changed.
+- [ ] Verify the signed-in layout at desktop and narrower widths — the owner's account is unavailable; no test account was created.
