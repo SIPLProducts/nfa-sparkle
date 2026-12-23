@@ -79,6 +79,33 @@ describe("workflow mail HTML", () => {
   });
 });
 
+describe("workflow email Action Date", () => {
+  const base = { heading: "Notification", label: "Action", enfaNo: "100301", actor: "Approver", comment: "" };
+  const variants = [
+    { action: "approve" as const, final: false },
+    { action: "approve" as const, final: true },
+    { action: "reject" as const, final: false },
+    { action: "back_to_initiator" as const, final: false },
+    { action: "clarification" as const, final: false },
+  ];
+
+  it.each(variants)("formats $action (final=$final) with seconds and no AM/PM", (variant) => {
+    const html = renderWorkflowMailHtml({ ...base, ...variant, date: new Date("2026-12-17T11:50:43Z") });
+    const row = html.match(/Action Date<\/td><td[^>]*>(.*?)<\/td>/)?.[1];
+    expect(row).toBe("17 Dec 2026, 17:20:43 (IST)");
+    expect(row).not.toMatch(/\b(?:am|pm)\b/i);
+  });
+
+  it.each([
+    ["2026-12-17T03:34:05Z", "17 Dec 2026, 09:04:05 (IST)"],
+    ["2026-12-17T18:30:00Z", "18 Dec 2026, 00:00:00 (IST)"],
+    ["2026-12-31T18:30:07Z", "01 Jan 2027, 00:00:07 (IST)"],
+  ])("preserves the IST date and zero-pads time for %s", (timestamp, expected) => {
+    const html = renderWorkflowMailHtml({ ...base, action: "approve", final: true, date: new Date(timestamp) });
+    expect(html.match(/Action Date<\/td><td[^>]*>(.*?)<\/td>/)?.[1]).toBe(expected);
+  });
+});
+
 describe("approval sequence", () => {
   const chain = Array.from({ length: 15 }, (_, i) => `A${i + 1}`);
   const ctx = (level: number) => ({ initiator: "INIT", approvers: chain, level });

@@ -163,3 +163,8 @@
 
 - [x] Disconnect the global spinner boundary without changing the latest Final Approval Time update or other functionality.
 - [x] Verify compilation, 18 approval Time regression tests, and controlled Chromium checks: no spinner during/after an API request, inputs remain usable, response preserved.
+
+# Email Action Date format
+
+- [x] Display 24-hour HH:mm:ss in all workflow Action Date rows; preserve date, IST timezone, timestamp source and all integrations.
+- [x] Verify all five notification variants and rendered Action Date rows, midnight/date rollover and seconds — all 507 tests passed; build OK. No real email or SAP action was sent.

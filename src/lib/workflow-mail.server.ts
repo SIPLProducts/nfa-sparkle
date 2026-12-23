@@ -556,7 +556,7 @@ export function renderWorkflowMailHtml(m: {
         : m.action === "back_to_initiator"
           ? `${no} has been sent back to the initiator for revision.`
           : `Clarification has been requested on ${no}.`;
-  const when = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(m.date);
+  const when = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(m.date);
   const dash = "&mdash;";
   const accent = m.final ? "#16a34a"
     : m.action === "approve" ? "#0166a8"
