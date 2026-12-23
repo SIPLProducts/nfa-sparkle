@@ -71,6 +71,22 @@ describe("server-resolved chain rules", () => {
 
 import { renderWorkflowMailHtml } from "./workflow-mail.server";
 describe("workflow mail HTML", () => {
+  it.each([false, true])("keeps the approval button unchanged with a plain review sentence (final=%s)", (final) => {
+    const applicationUrl = "https://enfa.siplproducts.com/approvals?enfaNo=100287";
+    const html = renderWorkflowMailHtml({ action: "approve", final, heading: "Approval", label: "Approved", enfaNo: "100287", actor: "Approver", comment: "", date: new Date(), applicationUrl });
+    const paragraph = '<p style="margin:26px 0 0;color:#475569">You can review this NFA by clicking the Open Application button below.</p>';
+    const button = `<a href="${applicationUrl}" style="display:inline-block;padding:12px 20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:underline">Open Application</a>`;
+    expect(html).toContain(paragraph);
+    expect(html).not.toContain("You can review this NFA in the");
+    expect(html).toContain(button);
+    expect(html.indexOf(button)).toBeGreaterThan(html.indexOf(paragraph));
+    expect(html.match(/<a\b/g)).toHaveLength(1);
+  });
+  it("does not add a button when the approval has no application URL", () => {
+    const html = renderWorkflowMailHtml({ action: "approve", final: false, heading: "Approval", label: "Approved", enfaNo: "100287", actor: "Approver", comment: "", date: new Date() });
+    expect(html).toContain("You can review this NFA by clicking the Open Application button below.");
+    expect(html).not.toContain(">Open Application</a>");
+  });
   it("shows ENFA no and escaped comment", () => {
     const h = renderWorkflowMailHtml({ action: "clarification", final: false, heading: "x", label: "Clarification requested", enfaNo: "100183", subject: "test3", actor: "9002", comment: "<b>check</b>", date: new Date() });
     expect(h).toContain("100183");

@@ -594,7 +594,7 @@ ${m.label === "Approved" ? "" : `<p style="margin:0 0 18px"><span style="display
 <p style="margin:0 0 26px;color:#475569">${intro} The details are summarised below for your review.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px">
 <tr><td style="padding:10px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rowHtml}</table></td></tr></table>
-<p style="margin:26px 0 0;color:#475569">You can review this NFA in the ${m.applicationUrl ? `<a href="${esc(m.applicationUrl)}" style="color:#0166a8;text-decoration:underline">Anumati Portal</a>` : "Anumati Portal"}.</p>
+<p style="margin:26px 0 0;color:#475569">You can review this NFA by clicking the Open Application button below.</p>
 ${m.action === "approve" && m.applicationUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px"><tr><td bgcolor="#0166a8" style="background:#0166a8;border-radius:4px;mso-padding-alt:12px 20px"><a href="${esc(m.applicationUrl)}" style="display:inline-block;padding:12px 20px;color:#ffffff;font-size:14px;font-weight:600;text-decoration:underline">Open Application</a></td></tr></table>` : ""}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:30px 0 30px"><tr><td style="border-left:3px solid ${accent};padding:2px 0 2px 14px">
 <p style="margin:0;color:#475569">Regards,</p>

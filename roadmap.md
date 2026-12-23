@@ -174,3 +174,8 @@
 - [x] Extend only the Edit NFA desktop table from L1–L6 to L1–L15 using existing SAP approver/status fields and dynamic empty-state column spans.
 - [x] Run regression and compilation checks — all 507 tests passed and build OK; APIs, validations and workflows were not changed.
 - [ ] Verify all level headings and values, blank levels, horizontal scrolling and record selection in a signed-in controlled browser session — the owner's account was unavailable and creation of a temporary test user was declined.
+
+# Email review sentence
+
+- [x] Replace the HTML review sentence with the requested plain text; leave the existing Open Application button and all workflow logic unchanged.
+- [x] Verify rendered email wording, button preservation and compilation — all 510 tests passed and build OK; no live email or SAP action was sent.

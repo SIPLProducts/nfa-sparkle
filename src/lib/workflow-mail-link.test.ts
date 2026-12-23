@@ -33,9 +33,9 @@ describe("approval notification links", () => {
     expect(after.subject).toBe(before.subject);
     expect(after.people).toEqual(before.people);
   });
-  it("keeps the previous review sentence if no safe URL is available", async () => {
+  it("keeps the plain review sentence without adding a button if no safe URL is available", async () => {
     const mail = await buildWorkflowMail({ ...input, action: "approve", portalOrigin: "javascript:alert(1)" });
-    expect(mail.html).toContain("You can review this NFA in the Anumati Portal.");
+    expect(mail.html).toContain("You can review this NFA by clicking the Open Application button below.");
     expect(mail.html).not.toContain("javascript:");
     expect(mail.html).not.toContain(">Open Application</a>");
   });
