@@ -11,6 +11,7 @@ import { PlusCircle, Search, FileText, Upload, Paperclip, Eye, Pencil, RefreshCw
 import { useInfiniteVisible } from "@/hooks/use-infinite-visible";
 import { toast } from "@/lib/swal";
 import type { SapReportRow } from "@/lib/sap-api.functions";
+import { MAX_APPROVAL_LEVELS } from "@/lib/sap-approval-chain";
 import { RecordAttachmentsDialog, uploadToSap } from "@/components/report/RecordAttachmentsDialog";
 import { RecordEditDialog } from "@/components/report/RecordEditDialog";
 import { RecordPreviewDialog } from "@/components/report/RecordPreviewDialog";
@@ -77,7 +78,8 @@ function statusTone(text: string): string {
   return "bg-muted text-muted-foreground";
 }
 
-const LEVELS = [1, 2, 3, 4, 5, 6] as const;
+const LEVELS = Array.from({ length: MAX_APPROVAL_LEVELS }, (_, index) => index + 1);
+const TABLE_COLUMN_COUNT = 7 + LEVELS.length;
 
 function val(row: SapReportRow, key: string): string {
   return ((row as unknown as Record<string, string>)[key] ?? "").trim();
@@ -344,9 +346,9 @@ function MyNfas() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {loading && <tr><td className="px-4 py-6 text-muted-foreground" colSpan={20}>Loading…</td></tr>}
+              {loading && <tr><td className="px-4 py-6 text-muted-foreground" colSpan={TABLE_COLUMN_COUNT}>Loading…</td></tr>}
               {!loading && filtered.length === 0 && (
-                <tr><td colSpan={20} className="px-4 py-12 text-center">
+                <tr><td colSpan={TABLE_COLUMN_COUNT} className="px-4 py-12 text-center">
                   <FileText className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
                   <div className="text-sm font-medium">No NFAs found</div>
                   <div className="text-xs text-muted-foreground">{emptyText}</div>

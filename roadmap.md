@@ -168,3 +168,8 @@
 
 - [x] Display 24-hour HH:mm:ss in all workflow Action Date rows; preserve date, IST timezone, timestamp source and all integrations.
 - [x] Verify all five notification variants and rendered Action Date rows, midnight/date rollover and seconds — all 507 tests passed; build OK. No real email or SAP action was sent.
+
+# Edit NFA approval levels through Level 15
+
+- [ ] Extend only the Edit NFA desktop table from L1–L6 to L1–L15 using existing SAP approver/status fields and dynamic empty-state column spans.
+- [ ] Verify all level headings and values, blank levels, horizontal scrolling, record selection, regressions and compilation without changing APIs, validations or workflows.
