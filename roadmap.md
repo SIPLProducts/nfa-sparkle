@@ -182,5 +182,6 @@
 
 # Report status radio buttons
 
-- [ ] Convert only the five Report Status checkboxes to single-select radio buttons while preserving their SAP filter fields and every other filter.
-- [ ] Verify single selection, Reset, unchanged request payloads, regression tests and compilation; no live SAP workflow action is needed.
+- [x] Convert only the five Report Status checkboxes to single-select radio buttons while preserving their SAP filter fields and every other filter.
+- [x] Verify single-selection mappings, unchanged filters and report payloads, regression tests and compilation — 20 focused tests and all 516 tests passed; build OK. No live SAP workflow action was sent.
+- [ ] Verify the signed-in Report screen visually, including radio switching and Reset — the owner's account was unavailable and temporary test-user creation was declined.
